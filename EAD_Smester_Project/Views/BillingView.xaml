@@ -137,7 +137,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Discount:" Grid.Column="0" />
-                                <TextBox Text="{Binding DiscountAmount, UpdateSourceTrigger=PropertyChanged, StringFormat=C}" 
+                                <TextBox Text="{Binding DiscountAmount, UpdateSourceTrigger=PropertyChanged}" 
                                          Grid.Column="1" Width="100" TextAlignment="Right" />
                             </Grid>
 
