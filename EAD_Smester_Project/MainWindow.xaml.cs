@@ -6,10 +6,10 @@ namespace EAD_Smester_Project
 {
     public partial class MainWindow : Window
     {
-        public MainWindow(IAuthService authService, IProductService productService, IOrderService orderService, IPdfService pdfService, IOrderHistoryService orderHistoryService)
+        public MainWindow(IAuthService authService, IProductService productService, IOrderService orderService, IPdfService pdfService, IOrderHistoryService orderHistoryService, IReportService reportService)
         {
             InitializeComponent();
-            DataContext = new MainViewModel(authService, productService, orderService, pdfService, orderHistoryService);
+            DataContext = new MainViewModel(authService, productService, orderService, pdfService, orderHistoryService, reportService);
         }
     }
 }

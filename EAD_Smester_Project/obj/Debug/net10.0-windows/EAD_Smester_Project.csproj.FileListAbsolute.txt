@@ -75,3 +75,5 @@ C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\obj\Debug\ne
 C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\bin\Debug\net10.0-windows\BouncyCastle.Crypto.dll
 C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\bin\Debug\net10.0-windows\itextsharp.dll
 C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\bin\Debug\net10.0-windows\QRCoder.dll
+C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\obj\Debug\net10.0-windows\Views\ReportsView.baml
+C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\obj\Debug\net10.0-windows\Views\ReportsView.g.cs
