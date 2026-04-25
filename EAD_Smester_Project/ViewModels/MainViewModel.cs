@@ -9,14 +9,18 @@ public sealed class MainViewModel : ObservableObject
     private readonly IAuthService _authService;
     private readonly IProductService _productService;
     private readonly IOrderService _orderService;
+    private readonly IPdfService _pdfService;
+    private readonly IOrderHistoryService _orderHistoryService;
     private ObservableObject _currentViewModel;
     private User? _loggedInUser;
 
-    public MainViewModel(IAuthService authService, IProductService productService, IOrderService orderService)
+    public MainViewModel(IAuthService authService, IProductService productService, IOrderService orderService, IPdfService pdfService, IOrderHistoryService orderHistoryService)
     {
         _authService = authService;
         _productService = productService;
         _orderService = orderService;
+        _pdfService = pdfService;
+        _orderHistoryService = orderHistoryService;
         _currentViewModel = CreateLoginViewModel();
     }
 
@@ -34,7 +38,7 @@ public sealed class MainViewModel : ObservableObject
     private void OnLoginSuccess(User user)
     {
         _loggedInUser = user;
-        CurrentViewModel = new DashboardViewModel(user, OpenProducts, OpenBilling, OnLogout);
+        CurrentViewModel = new DashboardViewModel(user, OpenProducts, OpenBilling, OpenOrderHistory, OnLogout);
     }
 
     private void OpenProducts()
@@ -52,6 +56,21 @@ public sealed class MainViewModel : ObservableObject
         CurrentViewModel = new BillingViewModel(_loggedInUser, _productService, _orderService, BackToDashboard);
     }
 
+    private void OpenOrderHistory()
+    {
+        CurrentViewModel = new OrderHistoryViewModel(_orderHistoryService, _pdfService, ViewOrderDetails, BackToDashboard);
+    }
+
+    private void ViewOrderDetails(Order order)
+    {
+        CurrentViewModel = new OrderDetailsViewModel(order, _pdfService, BackToOrderHistory);
+    }
+
+    private void BackToOrderHistory()
+    {
+        OpenOrderHistory();
+    }
+
     private void BackToDashboard()
     {
         if (_loggedInUser is null)
@@ -60,7 +79,7 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
 
-        CurrentViewModel = new DashboardViewModel(_loggedInUser, OpenProducts, OpenBilling, OnLogout);
+        CurrentViewModel = new DashboardViewModel(_loggedInUser, OpenProducts, OpenBilling, OpenOrderHistory, OnLogout);
     }
 
     private void OnLogout()

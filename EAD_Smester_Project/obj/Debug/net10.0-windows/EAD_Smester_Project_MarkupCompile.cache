@@ -10,11 +10,11 @@ none
 false
 TRACE;DEBUG;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
 C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\App.xaml
-5-1638026160
+7-326268153
 
-311778441331
-235536607505
-MainWindow.xaml;Views\BillingView.xaml;Views\DashboardView.xaml;Views\LoginView.xaml;Views\ProductManagementView.xaml;
+411755992384
+238-424190141
+MainWindow.xaml;Views\BillingView.xaml;Views\DashboardView.xaml;Views\LoginView.xaml;Views\OrderDetailsView.xaml;Views\OrderHistoryView.xaml;Views\ProductManagementView.xaml;
 
 False
 

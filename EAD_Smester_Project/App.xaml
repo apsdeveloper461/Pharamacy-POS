@@ -19,5 +19,13 @@
         <DataTemplate DataType="{x:Type viewModels:BillingViewModel}">
             <views:BillingView />
         </DataTemplate>
+
+        <DataTemplate DataType="{x:Type viewModels:OrderHistoryViewModel}">
+            <views:OrderHistoryView />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type viewModels:OrderDetailsViewModel}">
+            <views:OrderDetailsView />
+        </DataTemplate>
     </Application.Resources>
 </Application>
