@@ -1,4 +1,6 @@
-﻿using System.Text;
+﻿using EAD_Smester_Project.Services;
+using EAD_Smester_Project.ViewModels;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -19,6 +21,7 @@ namespace EAD_Smester_Project
         public MainWindow()
         {
             InitializeComponent();
+            DataContext = new MainViewModel(new AuthService());
         }
     }
 }

@@ -1,6 +1,4 @@
-﻿using System.Configuration;
-using System.Data;
-using System.Windows;
+﻿using System.Windows;
 
 namespace EAD_Smester_Project
 {
@@ -10,5 +8,4 @@ namespace EAD_Smester_Project
     public partial class App : Application
     {
     }
-
 }
