@@ -1,16 +1,11 @@
+using EAD_Smester_Project.Data;
 using EAD_Smester_Project.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace EAD_Smester_Project.Services;
 
-public sealed class AuthService : IAuthService
+public sealed class AuthService(AppDbContextFactory dbContextFactory) : IAuthService
 {
-    private readonly IReadOnlyList<User> _users =
-    [
-        new() { Id = 1, Username = "admin", Password = "admin123", Role = UserRole.Admin, IsActive = true },
-        new() { Id = 2, Username = "cashier", Password = "cashier123", Role = UserRole.Cashier, IsActive = true },
-        new() { Id = 3, Username = "manager", Password = "manager123", Role = UserRole.Manager, IsActive = true }
-    ];
-
     public bool TryLogin(string username, string password, out User? user, out string validationMessage)
     {
         user = null;
@@ -27,7 +22,11 @@ public sealed class AuthService : IAuthService
             return false;
         }
 
-        user = _users.FirstOrDefault(u => u.Username.Equals(username.Trim(), StringComparison.OrdinalIgnoreCase));
+        using var dbContext = dbContextFactory.CreateDbContext();
+        user = dbContext.Users
+            .Include(u => u.Role)
+            .FirstOrDefault(u => u.Username == username.Trim());
+
         if (user is null)
         {
             validationMessage = "Invalid username or password.";
@@ -41,7 +40,7 @@ public sealed class AuthService : IAuthService
             return false;
         }
 
-        if (!user.Password.Equals(password))
+        if (!user.Password.Equals(password, StringComparison.Ordinal))
         {
             validationMessage = "Invalid username or password.";
             user = null;

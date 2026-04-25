@@ -17,7 +17,7 @@ public sealed class DashboardViewModel : ObservableObject
 
     public User CurrentUser { get; }
 
-    public string WelcomeText => $"Welcome, {CurrentUser.Username} ({CurrentUser.Role})";
+    public string WelcomeText => $"Welcome, {CurrentUser.Username} ({CurrentUser.Role?.Name ?? "No Role"})";
 
     public ICommand LogoutCommand { get; }
 
