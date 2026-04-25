@@ -11,5 +11,13 @@
         <DataTemplate DataType="{x:Type viewModels:DashboardViewModel}">
             <views:DashboardView />
         </DataTemplate>
+
+        <DataTemplate DataType="{x:Type viewModels:ProductManagementViewModel}">
+            <views:ProductManagementView />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type viewModels:BillingViewModel}">
+            <views:BillingView />
+        </DataTemplate>
     </Application.Resources>
 </Application>

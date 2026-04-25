@@ -1,0 +1,233 @@
+using EAD_Smester_Project.Core;
+using EAD_Smester_Project.Models;
+using EAD_Smester_Project.Services;
+using System.Collections.ObjectModel;
+using System.Windows.Input;
+
+namespace EAD_Smester_Project.ViewModels;
+
+public sealed class BillingViewModel : ObservableObject
+{
+    private readonly IProductService _productService;
+    private readonly IOrderService _orderService;
+    private readonly User _currentUser;
+    private readonly Action _backAction;
+
+    private string _searchTerm = string.Empty;
+    private Product? _selectedProduct;
+    private int _selectedQuantity = 1;
+    private CartItemViewModel? _selectedCartItem;
+    private decimal _discountAmount;
+    private string _statusMessage = string.Empty;
+
+    public BillingViewModel(User currentUser, IProductService productService, IOrderService orderService, Action backAction)
+    {
+        _currentUser = currentUser;
+        _productService = productService;
+        _orderService = orderService;
+        _backAction = backAction;
+
+        Products = new ObservableCollection<Product>();
+        CartItems = new ObservableCollection<CartItemViewModel>();
+
+        BackCommand = new RelayCommand(Back);
+        SearchCommand = new RelayCommand(Search);
+        AddToCartCommand = new RelayCommand(AddToCart, () => SelectedProduct is not null && SelectedQuantity > 0);
+        RemoveFromCartCommand = new RelayCommand(RemoveFromCart, () => SelectedCartItem is not null);
+        CheckoutCommand = new RelayCommand(Checkout, () => CartItems.Count > 0);
+
+        LoadProducts();
+    }
+
+    public ObservableCollection<Product> Products { get; }
+    public ObservableCollection<CartItemViewModel> CartItems { get; }
+
+    public string SearchTerm
+    {
+        get => _searchTerm;
+        set => SetProperty(ref _searchTerm, value);
+    }
+
+    public Product? SelectedProduct
+    {
+        get => _selectedProduct;
+        set
+        {
+            if (SetProperty(ref _selectedProduct, value))
+            {
+                (AddToCartCommand as RelayCommand)?.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    public int SelectedQuantity
+    {
+        get => _selectedQuantity;
+        set
+        {
+            if (SetProperty(ref _selectedQuantity, value))
+            {
+                (AddToCartCommand as RelayCommand)?.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    public CartItemViewModel? SelectedCartItem
+    {
+        get => _selectedCartItem;
+        set
+        {
+            if (SetProperty(ref _selectedCartItem, value))
+            {
+                (RemoveFromCartCommand as RelayCommand)?.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    public decimal DiscountAmount
+    {
+        get => _discountAmount;
+        set
+        {
+            if (SetProperty(ref _discountAmount, value))
+            {
+                OnPropertyChanged(nameof(Total));
+            }
+        }
+    }
+
+    public string StatusMessage
+    {
+        get => _statusMessage;
+        private set => SetProperty(ref _statusMessage, value);
+    }
+
+    public decimal SubTotal => CartItems.Sum(item => item.LineTotal);
+    public decimal Tax => SubTotal * 0.17m;
+    public decimal Total => SubTotal + Tax - DiscountAmount;
+
+    public ICommand BackCommand { get; }
+    public ICommand SearchCommand { get; }
+    public ICommand AddToCartCommand { get; }
+    public ICommand RemoveFromCartCommand { get; }
+    public ICommand CheckoutCommand { get; }
+
+    private void LoadProducts(string? searchTerm = null)
+    {
+        Products.Clear();
+
+        foreach (var product in _productService.GetProducts(searchTerm))
+        {
+            if (product.StockQuantity > 0)
+            {
+                Products.Add(product);
+            }
+        }
+    }
+
+    private void Search()
+    {
+        LoadProducts(SearchTerm);
+    }
+
+    private void AddToCart()
+    {
+        if (SelectedProduct is null || SelectedQuantity <= 0)
+        {
+            StatusMessage = "Select a product and quantity.";
+            return;
+        }
+
+        if (SelectedQuantity > SelectedProduct.StockQuantity)
+        {
+            StatusMessage = $"Only {SelectedProduct.StockQuantity} units available.";
+            return;
+        }
+
+        var existingItem = CartItems.FirstOrDefault(ci => ci.Product.Id == SelectedProduct.Id);
+
+        if (existingItem is not null)
+        {
+            var newQuantity = existingItem.Quantity + SelectedQuantity;
+
+            if (newQuantity > SelectedProduct.StockQuantity)
+            {
+                StatusMessage = $"Cannot exceed available stock ({SelectedProduct.StockQuantity}).";
+                return;
+            }
+
+            existingItem.Quantity = newQuantity;
+        }
+        else
+        {
+            CartItems.Add(new CartItemViewModel(SelectedProduct) { Quantity = SelectedQuantity });
+        }
+
+        OnPropertyChanged(nameof(SubTotal));
+        OnPropertyChanged(nameof(Tax));
+        OnPropertyChanged(nameof(Total));
+        StatusMessage = $"Added {SelectedQuantity} x {SelectedProduct.Name}";
+    }
+
+    private void RemoveFromCart()
+    {
+        if (SelectedCartItem is null)
+        {
+            return;
+        }
+
+        CartItems.Remove(SelectedCartItem);
+        SelectedCartItem = null;
+        OnPropertyChanged(nameof(SubTotal));
+        OnPropertyChanged(nameof(Tax));
+        OnPropertyChanged(nameof(Total));
+        StatusMessage = "Item removed from cart.";
+    }
+
+    private void Checkout()
+    {
+        if (CartItems.Count == 0)
+        {
+            StatusMessage = "Cart is empty.";
+            return;
+        }
+
+        if (DiscountAmount < 0)
+        {
+            StatusMessage = "Discount cannot be negative.";
+            return;
+        }
+
+        try
+        {
+            var orderItems = CartItems.Select(item => new OrderItem
+            {
+                ProductId = item.Product.Id,
+                Quantity = item.Quantity,
+                UnitPrice = item.Product.UnitPrice,
+                SubTotal = item.LineTotal
+            }).ToList();
+
+            var order = _orderService.CreateOrder(_currentUser.Id, orderItems, DiscountAmount);
+
+            StatusMessage = $"Order #{order.Id} created successfully. Total: {order.Total:C}";
+
+            CartItems.Clear();
+            DiscountAmount = 0;
+            SelectedCartItem = null;
+
+            OnPropertyChanged(nameof(SubTotal));
+            OnPropertyChanged(nameof(Tax));
+            OnPropertyChanged(nameof(Total));
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = ex.Message;
+        }
+    }
+
+    private void Back()
+    {
+        _backAction();
+    }
+}

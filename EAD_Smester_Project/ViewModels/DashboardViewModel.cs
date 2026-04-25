@@ -6,12 +6,19 @@ namespace EAD_Smester_Project.ViewModels;
 
 public sealed class DashboardViewModel : ObservableObject
 {
+    private readonly Action _openProductsAction;
+    private readonly Action _openBillingAction;
     private readonly Action _logoutAction;
 
-    public DashboardViewModel(User user, Action logoutAction)
+    public DashboardViewModel(User user, Action openProductsAction, Action openBillingAction, Action logoutAction)
     {
         CurrentUser = user;
+        _openProductsAction = openProductsAction;
+        _openBillingAction = openBillingAction;
         _logoutAction = logoutAction;
+
+        OpenProductsCommand = new RelayCommand(OpenProducts);
+        OpenBillingCommand = new RelayCommand(OpenBilling);
         LogoutCommand = new RelayCommand(Logout);
     }
 
@@ -19,7 +26,19 @@ public sealed class DashboardViewModel : ObservableObject
 
     public string WelcomeText => $"Welcome, {CurrentUser.Username} ({CurrentUser.Role?.Name ?? "No Role"})";
 
+    public ICommand OpenProductsCommand { get; }
+    public ICommand OpenBillingCommand { get; }
     public ICommand LogoutCommand { get; }
+
+    private void OpenProducts()
+    {
+        _openProductsAction();
+    }
+
+    private void OpenBilling()
+    {
+        _openBillingAction();
+    }
 
     private void Logout()
     {

@@ -18,32 +18,43 @@
                        VerticalAlignment="Center"
                        DockPanel.Dock="Left" />
 
-            <Button Content="Logout"
-                    Width="100"
-                    Height="32"
-                    Command="{Binding LogoutCommand}"
-                    DockPanel.Dock="Right" />
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <Button Content="Products"
+                        Width="100"
+                        Height="32"
+                        Margin="0,0,8,0"
+                        Command="{Binding OpenProductsCommand}" />
+                <Button Content="Billing"
+                        Width="100"
+                        Height="32"
+                        Margin="0,0,8,0"
+                        Command="{Binding OpenBillingCommand}" />
+                <Button Content="Logout"
+                        Width="100"
+                        Height="32"
+                        Command="{Binding LogoutCommand}" />
+            </StackPanel>
         </DockPanel>
 
         <WrapPanel Grid.Row="1">
             <Border Width="220" Height="120" Margin="0,0,12,12" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="8" Padding="12">
                 <StackPanel>
                     <TextBlock Text="Products" FontSize="16" FontWeight="SemiBold" />
-                    <TextBlock Text="Step 2 will add product management module." Foreground="#6B7280" TextWrapping="Wrap" />
+                    <TextBlock Text="Product CRUD and search are available." Foreground="#6B7280" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 
             <Border Width="220" Height="120" Margin="0,0,12,12" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="8" Padding="12">
                 <StackPanel>
                     <TextBlock Text="Billing" FontSize="16" FontWeight="SemiBold" />
-                    <TextBlock Text="Step 3 will add order and billing workflow." Foreground="#6B7280" TextWrapping="Wrap" />
+                    <TextBlock Text="Cart, checkout, and order processing implemented." Foreground="#6B7280" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 
             <Border Width="220" Height="120" Margin="0,0,12,12" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="8" Padding="12">
                 <StackPanel>
                     <TextBlock Text="Admin" FontSize="16" FontWeight="SemiBold" />
-                    <TextBlock Text="Step 4 will add users, roles, and reports." Foreground="#6B7280" TextWrapping="Wrap" />
+                    <TextBlock Text="Next: User management, reports, and PDF." Foreground="#6B7280" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
         </WrapPanel>

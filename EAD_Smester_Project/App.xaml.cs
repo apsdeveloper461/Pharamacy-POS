@@ -4,9 +4,6 @@ using System.Windows;
 
 namespace EAD_Smester_Project
 {
-    /// <summary>
-    /// Interaction logic for App.xaml
-    /// </summary>
     public partial class App : Application
     {
         protected override void OnStartup(StartupEventArgs e)
@@ -17,7 +14,10 @@ namespace EAD_Smester_Project
             DatabaseInitializer.Initialize(dbContextFactory);
 
             var authService = new AuthService(dbContextFactory);
-            var mainWindow = new MainWindow(authService);
+            var productService = new ProductService(dbContextFactory);
+            var orderService = new OrderService(dbContextFactory);
+
+            var mainWindow = new MainWindow(authService, productService, orderService);
             mainWindow.Show();
         }
     }
