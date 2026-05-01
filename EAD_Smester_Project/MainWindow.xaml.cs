@@ -11,5 +11,10 @@ namespace EAD_Smester_Project
             InitializeComponent();
             DataContext = new MainViewModel(authService, productService, orderService, pdfService, orderHistoryService, reportService);
         }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }

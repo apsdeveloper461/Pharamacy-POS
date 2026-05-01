@@ -10,8 +10,7 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
-            <Setter Property="Padding" Value="12,10" />
-            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Padding" Value="16,14" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -64,7 +63,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" Grid.Column="0">
-                        <Border Width="36" Height="36" Background="{StaticResource PrimaryBrush}" CornerRadius="10" VerticalAlignment="Center">
+                        <Border Width="36" Height="36" Margin="6,0,0,0" Background="{StaticResource PrimaryBrush}" CornerRadius="10" VerticalAlignment="Center">
                             <TextBlock Text="RX" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <TextBlock Text="Pharmacy POS"
@@ -79,6 +78,7 @@
                                   Background="{StaticResource SurfaceBrush}"
                                   BorderBrush="{StaticResource BorderBrush}"
                                   BorderThickness="1"
+                                  
                                   IsChecked="{Binding IsSidebarExpanded, Mode=TwoWay}">
                         <TextBlock Text="&#xE700;" FontFamily="Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </ToggleButton>
@@ -93,103 +93,113 @@
                 </StackPanel>
 
                 <StackPanel Grid.Row="2" VerticalAlignment="Top" Margin="0,4,0,0">
-                    <Button Command="{Binding NavigateDashboardCommand}" ToolTip="Dashboard">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsDashboardActive}" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource SidebarActiveBrush}" />
-                                        <Setter Property="BorderBrush" Value="{StaticResource SidebarActiveBorderBrush}" />
-                                        <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,12,0" />
-                            <TextBlock Text="Dashboard" Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                        </StackPanel>
-                    </Button>
+                    <Border Padding="0,0,0,5">
+                        <Button Command="{Binding NavigateDashboardCommand}" ToolTip="Dashboard" Padding="10,10,0,10" Click="Button_Click">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDashboardActive}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource SidebarActiveBrush}" />
+                                            <Setter Property="BorderBrush" Value="{StaticResource SidebarActiveBorderBrush}" />
+                                            <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE80F;" Padding="10,10,0,10" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Dashboard" VerticalAlignment="Center" Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            </StackPanel>
+                        </Button>
+                    </Border>
 
-                    <Button Command="{Binding NavigateProductsCommand}"
-                            ToolTip="Products"
-                            Visibility="{Binding CanAccessProducts, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsProductsActive}" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource SidebarActiveBrush}" />
-                                        <Setter Property="BorderBrush" Value="{StaticResource SidebarActiveBorderBrush}" />
-                                        <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE719;" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,12,0" />
-                            <TextBlock Text="Products" Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                        </StackPanel>
-                    </Button>
+                    <Border Padding="0,0,0,5">
+                        <Button Command="{Binding NavigateProductsCommand}"
+                                ToolTip="Products"
+                                Visibility="{Binding CanAccessProducts, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsProductsActive}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource SidebarActiveBrush}" />
+                                            <Setter Property="BorderBrush" Value="{StaticResource SidebarActiveBorderBrush}" />
+                                            <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE719;"  Padding="10,10,0,10" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,16,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Products" VerticalAlignment="Center" Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            </StackPanel>
+                        </Button>
+                    </Border>
 
-                    <Button Command="{Binding NavigateBillingCommand}"
-                            ToolTip="Billing"
-                            Visibility="{Binding CanAccessBilling, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsBillingActive}" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource SidebarActiveBrush}" />
-                                        <Setter Property="BorderBrush" Value="{StaticResource SidebarActiveBorderBrush}" />
-                                        <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE8C7;" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,12,0" />
-                            <TextBlock Text="Billing" Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                        </StackPanel>
-                    </Button>
+                    <Border Padding="0,0,0,5">
+                        <Button Command="{Binding NavigateBillingCommand}"
+                                ToolTip="Billing"
+                                Visibility="{Binding CanAccessBilling, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsBillingActive}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource SidebarActiveBrush}" />
+                                            <Setter Property="BorderBrush" Value="{StaticResource SidebarActiveBorderBrush}" />
+                                            <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8C7;"  Padding="10,10,0,10" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,16,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Billing" VerticalAlignment="Center" Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            </StackPanel>
+                        </Button>
+                    </Border>
 
-                    <Button Command="{Binding NavigateOrdersCommand}"
-                            ToolTip="Orders"
-                            Visibility="{Binding CanAccessOrders, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsOrdersActive}" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource SidebarActiveBrush}" />
-                                        <Setter Property="BorderBrush" Value="{StaticResource SidebarActiveBorderBrush}" />
-                                        <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE7BF;" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,12,0" />
-                            <TextBlock Text="Orders" Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                        </StackPanel>
-                    </Button>
+                    <Border Padding="0,0,0,5">
+                        <Button Command="{Binding NavigateOrdersCommand}"
+                                ToolTip="Orders"
+                                Visibility="{Binding CanAccessOrders, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsOrdersActive}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource SidebarActiveBrush}" />
+                                            <Setter Property="BorderBrush" Value="{StaticResource SidebarActiveBorderBrush}" />
+                                            <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7BF;"  Padding="10,10,0,10" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,16,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Orders" VerticalAlignment="Center" Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            </StackPanel>
+                        </Button>
+                    </Border>
 
-                    <Button Command="{Binding NavigateReportsCommand}"
-                            ToolTip="Reports"
-                            Visibility="{Binding CanAccessReports, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsReportsActive}" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource SidebarActiveBrush}" />
-                                        <Setter Property="BorderBrush" Value="{StaticResource SidebarActiveBorderBrush}" />
-                                        <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE9D2;" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,12,0" />
-                            <TextBlock Text="Reports" Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                        </StackPanel>
-                    </Button>
+                    <Border Padding="0,0,0,5">
+                        <Button Command="{Binding NavigateReportsCommand}"
+                                ToolTip="Reports"
+                                Visibility="{Binding CanAccessReports, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsReportsActive}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource SidebarActiveBrush}" />
+                                            <Setter Property="BorderBrush" Value="{StaticResource SidebarActiveBorderBrush}" />
+                                            <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE9D2;"  Padding="10,10,0,10" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,16,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Reports" VerticalAlignment="Center" Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            </StackPanel>
+                        </Button>
+                    </Border>
                 </StackPanel>
             </Grid>
         </Border>
