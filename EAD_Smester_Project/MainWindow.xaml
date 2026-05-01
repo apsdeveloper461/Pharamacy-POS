@@ -113,6 +113,28 @@
                         </Button>
                     </Border>
 
+
+                    <Border Padding="0,0,0,5">
+                        <Button Command="{Binding NavigateUsersCommand}"
+                                ToolTip="Users"
+                                Visibility="{Binding CanAccessUsers, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsUsersActive}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource SidebarActiveBrush}" />
+                                            <Setter Property="BorderBrush" Value="{StaticResource SidebarActiveBorderBrush}" />
+                                            <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE77B;"  Padding="10,10,0,10" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,16,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Users" VerticalAlignment="Center" Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            </StackPanel>
+                        </Button>
+                    </Border>
                     <Border Padding="0,0,0,5">
                         <Button Command="{Binding NavigateProductsCommand}"
                                 ToolTip="Products"
@@ -201,27 +223,6 @@
                         </Button>
                     </Border>
 
-                    <Border Padding="0,0,0,5">
-                        <Button Command="{Binding NavigateUsersCommand}"
-                                ToolTip="Users"
-                                Visibility="{Binding CanAccessUsers, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsUsersActive}" Value="True">
-                                            <Setter Property="Background" Value="{StaticResource SidebarActiveBrush}" />
-                                            <Setter Property="BorderBrush" Value="{StaticResource SidebarActiveBorderBrush}" />
-                                            <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE77B;"  Padding="10,10,0,10" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,16,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Users" VerticalAlignment="Center" Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                            </StackPanel>
-                        </Button>
-                    </Border>
                 </StackPanel>
             </Grid>
         </Border>
