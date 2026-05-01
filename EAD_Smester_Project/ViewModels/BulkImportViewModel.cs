@@ -1,26 +1,32 @@
 using EAD_Smester_Project.Core;
 using EAD_Smester_Project.Models;
 using EAD_Smester_Project.Services;
+using Microsoft.Win32;
 using System.Collections.ObjectModel;
-using System.Windows.Input;
+using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Collections.Specialized;
+using System.Windows.Input;
 
 namespace EAD_Smester_Project.ViewModels;
 
 public sealed class BulkImportViewModel : ObservableObject
 {
-    private readonly IBulkImportService _bulkImportService;
+    private readonly IProductService _productService;
     private readonly Action _backAction;
 
     private string _csvFilePath = string.Empty;
     private string _statusMessage = string.Empty;
     private int _importedCount;
 
-    public BulkImportViewModel(IBulkImportService bulkImportService, Action backAction)
+    public BulkImportViewModel(IProductService productService, Action backAction)
     {
-        _bulkImportService = bulkImportService;
+        _productService = productService;
         _backAction = backAction;
 
+        PreviewRows = new ObservableCollection<BulkImportPreviewRowViewModel>();
+        PreviewRows.CollectionChanged += PreviewRows_CollectionChanged;
         SampleProducts = new ObservableCollection<string>
         {
             "Name,Category,Barcode,UnitPrice,StockQuantity,ExpiryDate",
@@ -31,10 +37,12 @@ public sealed class BulkImportViewModel : ObservableObject
 
         BackCommand = new RelayCommand(Back);
         BrowseCommand = new RelayCommand(Browse);
-        ImportCommand = new RelayCommand(Import);
+        PreviewCommand = new RelayCommand(Preview);
+        AddValidCommand = new RelayCommand(AddValidRows, () => PreviewRows.Count > 0);
         DownloadTemplateCommand = new RelayCommand(DownloadTemplate);
     }
 
+    public ObservableCollection<BulkImportPreviewRowViewModel> PreviewRows { get; }
     public ObservableCollection<string> SampleProducts { get; }
 
     public string CsvFilePath
@@ -57,12 +65,13 @@ public sealed class BulkImportViewModel : ObservableObject
 
     public ICommand BackCommand { get; }
     public ICommand BrowseCommand { get; }
-    public ICommand ImportCommand { get; }
+    public ICommand PreviewCommand { get; }
+    public ICommand AddValidCommand { get; }
     public ICommand DownloadTemplateCommand { get; }
 
     private void Browse()
     {
-        var dialog = new Microsoft.Win32.OpenFileDialog
+        var dialog = new OpenFileDialog
         {
             DefaultExt = ".csv",
             Filter = "CSV Files (*.csv)|*.csv|All Files (*.*)|*.*"
@@ -74,7 +83,7 @@ public sealed class BulkImportViewModel : ObservableObject
         }
     }
 
-    private void Import()
+    private void Preview()
     {
         if (string.IsNullOrWhiteSpace(CsvFilePath) || !File.Exists(CsvFilePath))
         {
@@ -84,13 +93,122 @@ public sealed class BulkImportViewModel : ObservableObject
 
         try
         {
-            ImportedCount = _bulkImportService.ImportProductsFromCsv(CsvFilePath);
-            StatusMessage = $"Successfully imported {ImportedCount} products.";
+            PreviewRows.Clear();
+            ImportedCount = 0;
+
+            var lines = File.ReadAllLines(CsvFilePath);
+            if (lines.Length < 2)
+            {
+                StatusMessage = "CSV file must contain header and at least one data row.";
+                return;
+            }
+
+            for (int i = 1; i < lines.Length; i++)
+            {
+                var line = lines[i].Trim();
+                if (string.IsNullOrWhiteSpace(line))
+                {
+                    continue;
+                }
+
+                var rowNumber = i + 1;
+                var columns = line.Split(',');
+                var row = new BulkImportPreviewRowViewModel(rowNumber, RemoveRowFromPreview);
+
+                row.Name = columns.ElementAtOrDefault(0)?.Trim() ?? string.Empty;
+                row.Category = columns.ElementAtOrDefault(1)?.Trim() ?? string.Empty;
+                row.Barcode = columns.ElementAtOrDefault(2)?.Trim() ?? string.Empty;
+                row.UnitPriceText = columns.ElementAtOrDefault(3)?.Trim() ?? string.Empty;
+                row.StockQuantityText = columns.ElementAtOrDefault(4)?.Trim() ?? string.Empty;
+                row.ExpiryDateText = columns.ElementAtOrDefault(5)?.Trim() ?? string.Empty;
+                row.Validate();
+
+                PreviewRows.Add(row);
+            }
+
+            StatusMessage = PreviewRows.Count == 0
+                ? "No product rows were found in the CSV file."
+                : $"Preview loaded. {PreviewRows.Count} row(s) ready for review.";
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Import failed: {ex.Message}";
+            StatusMessage = $"Preview failed: {ex.Message}";
         }
+    }
+
+    private void AddValidRows()
+    {
+        if (PreviewRows.Count == 0)
+        {
+            StatusMessage = "There are no preview rows to add.";
+            return;
+        }
+
+        var importedThisRun = 0;
+        var erroredRows = 0;
+        var rowsToRemove = new List<BulkImportPreviewRowViewModel>();
+
+        foreach (var row in PreviewRows.ToList())
+        {
+            if (!row.TryCreateProduct(out var product, out var errorMessage))
+            {
+                row.StatusMessage = errorMessage;
+                erroredRows++;
+                continue;
+            }
+
+            try
+            {
+                UpsertProduct(product);
+                row.MarkImported();
+                rowsToRemove.Add(row);
+                importedThisRun++;
+            }
+            catch (Exception ex)
+            {
+                row.StatusMessage = ex.Message;
+                erroredRows++;
+            }
+        }
+
+        foreach (var row in rowsToRemove)
+        {
+            PreviewRows.Remove(row);
+        }
+
+        ImportedCount += importedThisRun;
+        StatusMessage = importedThisRun > 0
+            ? $"Imported {importedThisRun} product(s). {PreviewRows.Count} row(s) remain in preview."
+            : $"No valid rows were added. {erroredRows} row(s) need attention.";
+
+        (AddValidCommand as RelayCommand)?.RaiseCanExecuteChanged();
+    }
+
+    private void UpsertProduct(Product product)
+    {
+        var existingProduct = _productService.GetProducts()
+            .FirstOrDefault(p => p.Barcode == product.Barcode);
+
+        if (existingProduct is null)
+        {
+            _productService.AddProduct(product);
+            return;
+        }
+
+        product.Id = existingProduct.Id;
+        _productService.UpdateProduct(product);
+    }
+
+    private void RemoveRowFromPreview(BulkImportPreviewRowViewModel row)
+    {
+        PreviewRows.Remove(row);
+        (AddValidCommand as RelayCommand)?.RaiseCanExecuteChanged();
+        StatusMessage = PreviewRows.Count == 0 ? "Preview cleared." : StatusMessage;
+    }
+
+    private void PreviewRows_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        (AddValidCommand as RelayCommand)?.RaiseCanExecuteChanged();
     }
 
     private void DownloadTemplate()

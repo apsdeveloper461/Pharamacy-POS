@@ -31,42 +31,66 @@ public sealed class BulkImportService(AppDbContextFactory dbContextFactory) : IB
                 continue;
             }
 
+            var rowNumber = i + 1;
             var columns = line.Split(',');
             if (columns.Length < 5)
             {
-                continue;
+                throw new InvalidOperationException($"Row {rowNumber}: expected Name, Category, Barcode, UnitPrice, and StockQuantity.");
             }
 
             var name = columns[0].Trim();
             var category = columns[1].Trim();
             var barcode = columns[2].Trim();
 
-            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(category) || string.IsNullOrWhiteSpace(barcode))
+            if (string.IsNullOrWhiteSpace(name))
             {
-                continue;
+                throw new InvalidOperationException($"Row {rowNumber}: product name is required.");
             }
 
-            if (!decimal.TryParse(columns[3].Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var unitPrice) || unitPrice < 0)
+            if (string.IsNullOrWhiteSpace(category))
             {
-                continue;
+                throw new InvalidOperationException($"Row {rowNumber}: product category is required.");
             }
 
-            if (!int.TryParse(columns[4].Trim(), out var stockQuantity) || stockQuantity < 0)
+            if (string.IsNullOrWhiteSpace(barcode))
             {
-                continue;
+                throw new InvalidOperationException($"Row {rowNumber}: barcode is required.");
+            }
+
+            if (!decimal.TryParse(columns[3].Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var unitPrice))
+            {
+                throw new InvalidOperationException($"Row {rowNumber}: unit price is invalid.");
+            }
+
+            if (unitPrice < 0)
+            {
+                throw new InvalidOperationException($"Row {rowNumber}: unit price cannot be negative.");
+            }
+
+            if (!int.TryParse(columns[4].Trim(), out var stockQuantity))
+            {
+                throw new InvalidOperationException($"Row {rowNumber}: stock quantity is invalid.");
+            }
+
+            if (stockQuantity < 0)
+            {
+                throw new InvalidOperationException($"Row {rowNumber}: stock quantity cannot be negative.");
             }
 
             DateTime? expiryDate = null;
             if (columns.Length > 5 && !string.IsNullOrWhiteSpace(columns[5].Trim()))
             {
-                if (DateTime.TryParse(columns[5].Trim(), out var parsedDate) && parsedDate.Date >= DateTime.Today)
+                if (!DateTime.TryParse(columns[5].Trim(), out var parsedDate))
                 {
-                    expiryDate = parsedDate;
+                    throw new InvalidOperationException($"Row {rowNumber}: expiry date is invalid.");
                 }
-                else
+
+                if (parsedDate.Date < DateTime.Today)
                 {
-                    continue;
+                    throw new InvalidOperationException($"Row {rowNumber}: expiry date cannot be in the past.");
                 }
+
+                expiryDate = parsedDate;
             }
 
             var existingProduct = dbContext.Products.FirstOrDefault(p => p.Barcode == barcode);
@@ -76,7 +100,10 @@ public sealed class BulkImportService(AppDbContextFactory dbContextFactory) : IB
                 existingProduct.Category = category;
                 existingProduct.UnitPrice = unitPrice;
                 existingProduct.StockQuantity += stockQuantity;
-                existingProduct.ExpiryDate = expiryDate;
+                if (expiryDate.HasValue)
+                {
+                    existingProduct.ExpiryDate = expiryDate;
+                }
                 dbContext.Products.Update(existingProduct);
             }
             else

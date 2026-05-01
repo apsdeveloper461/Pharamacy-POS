@@ -16,6 +16,7 @@ public sealed class ProductManagementViewModel : ObservableObject
 {
     private readonly IProductService _productService;
     private readonly Action _backAction;
+    private readonly Action _bulkImportAction;
 
     private Product? _selectedProduct;
     private string _searchTerm = string.Empty;
@@ -29,10 +30,11 @@ public sealed class ProductManagementViewModel : ObservableObject
     private ImageSource? _qrCodeImage;
     private string _productShareText = string.Empty;
 
-    public ProductManagementViewModel(IProductService productService, Action backAction)
+    public ProductManagementViewModel(IProductService productService, Action backAction, Action bulkImportAction)
     {
         _productService = productService;
         _backAction = backAction;
+        _bulkImportAction = bulkImportAction;
 
         Products = new ObservableCollection<Product>();
 
@@ -41,6 +43,7 @@ public sealed class ProductManagementViewModel : ObservableObject
         SaveCommand = new RelayCommand(Save);
         DeleteCommand = new RelayCommand(Delete, () => SelectedProduct is not null);
         NewCommand = new RelayCommand(ClearForm);
+        BulkImportCommand = new RelayCommand(OpenBulkImport);
         CopyShareCommand = new RelayCommand(CopyShareText, () => !string.IsNullOrWhiteSpace(ProductShareText));
         SaveQrCodeCommand = new RelayCommand(SaveQrCodeImage, () => !string.IsNullOrWhiteSpace(ProductShareText));
 
@@ -185,6 +188,7 @@ public sealed class ProductManagementViewModel : ObservableObject
     public ICommand SaveCommand { get; }
     public ICommand DeleteCommand { get; }
     public ICommand NewCommand { get; }
+    public ICommand BulkImportCommand { get; }
     public ICommand CopyShareCommand { get; }
     public ICommand SaveQrCodeCommand { get; }
 
@@ -354,6 +358,16 @@ public sealed class ProductManagementViewModel : ObservableObject
         }
 
         _backAction();
+    }
+
+    private void OpenBulkImport()
+    {
+        if (!TrySavePendingChanges())
+        {
+            return;
+        }
+
+        _bulkImportAction();
     }
 
     private void CopyShareText()

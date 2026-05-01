@@ -36,6 +36,7 @@ public sealed class MainViewModel : ObservableObject
         public const string Login = "Login";
         public const string Dashboard = "Dashboard";
         public const string Products = "Products";
+        public const string BulkImport = "BulkImport";
         public const string Billing = "Billing";
         public const string Orders = "Orders";
         public const string Reports = "Reports";
@@ -179,7 +180,12 @@ public sealed class MainViewModel : ObservableObject
 
     private void OpenProducts()
     {
-        SetCurrentView(new ProductManagementViewModel(_productService, BackToDashboard), PageKeys.Products, "Products");
+        SetCurrentView(new ProductManagementViewModel(_productService, BackToDashboard, OpenBulkImport), PageKeys.Products, "Products");
+    }
+
+    private void OpenBulkImport()
+    {
+        SetCurrentView(new BulkImportViewModel(_productService, OpenProducts), PageKeys.BulkImport, "Bulk Product Import");
     }
 
     private void OpenBilling()
