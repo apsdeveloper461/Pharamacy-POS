@@ -74,12 +74,17 @@ public sealed class ReportsViewModel : ObservableObject
 
     private void LoadReports()
     {
+        if (ReportFromDate > ReportToDate)
+        {
+            ReportToDate = ReportFromDate;
+        }
+
         TotalRevenue = _reportService.GetTotalRevenue(ReportFromDate, ReportToDate);
         TotalOrders = _reportService.GetTotalOrders(ReportFromDate, ReportToDate);
         TotalTax = _reportService.GetTotalTax(ReportFromDate, ReportToDate);
 
         BestSellingProducts.Clear();
-        foreach (var product in _reportService.GetBestSellingProducts(10))
+        foreach (var product in _reportService.GetBestSellingProducts(10, ReportFromDate, ReportToDate))
         {
             BestSellingProducts.Add(product);
         }
@@ -91,7 +96,7 @@ public sealed class ReportsViewModel : ObservableObject
         }
 
         DailySalesData.Clear();
-        foreach (var report in _reportService.GetDailySalesReport(30))
+        foreach (var report in _reportService.GetDailySalesReport(30, ReportFromDate, ReportToDate))
         {
             DailySalesData.Add(report);
         }

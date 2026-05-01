@@ -2,6 +2,8 @@ using EAD_Smester_Project.Core;
 using EAD_Smester_Project.Models;
 using EAD_Smester_Project.Services;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Windows.Input;
 
 namespace EAD_Smester_Project.ViewModels;
@@ -29,6 +31,8 @@ public sealed class BillingViewModel : ObservableObject
 
         Products = new ObservableCollection<Product>();
         CartItems = new ObservableCollection<CartItemViewModel>();
+
+        CartItems.CollectionChanged += OnCartItemsChanged;
 
         BackCommand = new RelayCommand(Back);
         SearchCommand = new RelayCommand(Search);
@@ -163,9 +167,7 @@ public sealed class BillingViewModel : ObservableObject
             CartItems.Add(new CartItemViewModel(SelectedProduct) { Quantity = SelectedQuantity });
         }
 
-        OnPropertyChanged(nameof(SubTotal));
-        OnPropertyChanged(nameof(Tax));
-        OnPropertyChanged(nameof(Total));
+        UpdateTotals();
         StatusMessage = $"Added {SelectedQuantity} x {SelectedProduct.Name}";
     }
 
@@ -178,9 +180,7 @@ public sealed class BillingViewModel : ObservableObject
 
         CartItems.Remove(SelectedCartItem);
         SelectedCartItem = null;
-        OnPropertyChanged(nameof(SubTotal));
-        OnPropertyChanged(nameof(Tax));
-        OnPropertyChanged(nameof(Total));
+        UpdateTotals();
         StatusMessage = "Item removed from cart.";
     }
 
@@ -195,6 +195,12 @@ public sealed class BillingViewModel : ObservableObject
         if (DiscountAmount < 0)
         {
             StatusMessage = "Discount cannot be negative.";
+            return;
+        }
+
+        if (DiscountAmount > SubTotal)
+        {
+            StatusMessage = "Discount cannot exceed subtotal.";
             return;
         }
 
@@ -215,15 +221,62 @@ public sealed class BillingViewModel : ObservableObject
             CartItems.Clear();
             DiscountAmount = 0;
             SelectedCartItem = null;
-
-            OnPropertyChanged(nameof(SubTotal));
-            OnPropertyChanged(nameof(Tax));
-            OnPropertyChanged(nameof(Total));
+            LoadProducts(SearchTerm);
+            UpdateTotals();
         }
         catch (Exception ex)
         {
             StatusMessage = ex.Message;
         }
+    }
+
+    private void OnCartItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.OldItems is not null)
+        {
+            foreach (CartItemViewModel item in e.OldItems)
+            {
+                item.PropertyChanged -= OnCartItemPropertyChanged;
+            }
+        }
+
+        if (e.NewItems is not null)
+        {
+            foreach (CartItemViewModel item in e.NewItems)
+            {
+                item.PropertyChanged += OnCartItemPropertyChanged;
+            }
+        }
+
+        UpdateTotals();
+    }
+
+    private void OnCartItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (sender is not CartItemViewModel item || e.PropertyName != nameof(CartItemViewModel.Quantity))
+        {
+            return;
+        }
+
+        if (item.Quantity <= 0)
+        {
+            item.Quantity = 1;
+        }
+        else if (item.Quantity > item.Product.StockQuantity)
+        {
+            item.Quantity = item.Product.StockQuantity;
+            StatusMessage = $"Cannot exceed available stock ({item.Product.StockQuantity}).";
+        }
+
+        UpdateTotals();
+    }
+
+    private void UpdateTotals()
+    {
+        OnPropertyChanged(nameof(SubTotal));
+        OnPropertyChanged(nameof(Tax));
+        OnPropertyChanged(nameof(Total));
+        (CheckoutCommand as RelayCommand)?.RaiseCanExecuteChanged();
     }
 
     private void Back()

@@ -14,12 +14,14 @@ public sealed class ReportService(AppDbContextFactory dbContextFactory) : IRepor
 
         if (fromDate.HasValue)
         {
-            query = query.Where(o => o.OrderDate >= fromDate.Value);
+            var startDate = fromDate.Value.Date;
+            query = query.Where(o => o.OrderDate >= startDate);
         }
 
         if (toDate.HasValue)
         {
-            query = query.Where(o => o.OrderDate <= toDate.Value);
+            var endDate = toDate.Value.Date.AddDays(1);
+            query = query.Where(o => o.OrderDate < endDate);
         }
 
         return query.Sum(o => o.Total);
@@ -33,12 +35,14 @@ public sealed class ReportService(AppDbContextFactory dbContextFactory) : IRepor
 
         if (fromDate.HasValue)
         {
-            query = query.Where(o => o.OrderDate >= fromDate.Value);
+            var startDate = fromDate.Value.Date;
+            query = query.Where(o => o.OrderDate >= startDate);
         }
 
         if (toDate.HasValue)
         {
-            query = query.Where(o => o.OrderDate <= toDate.Value);
+            var endDate = toDate.Value.Date.AddDays(1);
+            query = query.Where(o => o.OrderDate < endDate);
         }
 
         return query.Count();
@@ -52,23 +56,41 @@ public sealed class ReportService(AppDbContextFactory dbContextFactory) : IRepor
 
         if (fromDate.HasValue)
         {
-            query = query.Where(o => o.OrderDate >= fromDate.Value);
+            var startDate = fromDate.Value.Date;
+            query = query.Where(o => o.OrderDate >= startDate);
         }
 
         if (toDate.HasValue)
         {
-            query = query.Where(o => o.OrderDate <= toDate.Value);
+            var endDate = toDate.Value.Date.AddDays(1);
+            query = query.Where(o => o.OrderDate < endDate);
         }
 
         return query.Sum(o => o.Tax);
     }
 
-    public IReadOnlyList<ProductSalesInfo> GetBestSellingProducts(int limit = 10)
+    public IReadOnlyList<ProductSalesInfo> GetBestSellingProducts(int limit = 10, DateTime? fromDate = null, DateTime? toDate = null)
     {
         using var dbContext = dbContextFactory.CreateDbContext();
 
-        return dbContext.OrderItems
+        var query = dbContext.OrderItems
             .Include(oi => oi.Product)
+            .Include(oi => oi.Order)
+            .AsQueryable();
+
+        if (fromDate.HasValue)
+        {
+            var startDate = fromDate.Value.Date;
+            query = query.Where(oi => oi.Order != null && oi.Order.OrderDate >= startDate);
+        }
+
+        if (toDate.HasValue)
+        {
+            var endDate = toDate.Value.Date.AddDays(1);
+            query = query.Where(oi => oi.Order != null && oi.Order.OrderDate < endDate);
+        }
+
+        return query
             .GroupBy(oi => oi.ProductId)
             .Select(g => new ProductSalesInfo
             {
@@ -92,14 +114,30 @@ public sealed class ReportService(AppDbContextFactory dbContextFactory) : IRepor
             .ToList();
     }
 
-    public IReadOnlyList<SalesReport> GetDailySalesReport(int days = 30)
+    public IReadOnlyList<SalesReport> GetDailySalesReport(int days = 30, DateTime? fromDate = null, DateTime? toDate = null)
     {
         using var dbContext = dbContextFactory.CreateDbContext();
 
-        var cutoffDate = DateTime.Now.AddDays(-days).Date;
+        var query = dbContext.Orders.AsQueryable();
 
-        return dbContext.Orders
-            .Where(o => o.OrderDate >= cutoffDate)
+        if (fromDate.HasValue)
+        {
+            var startDate = fromDate.Value.Date;
+            query = query.Where(o => o.OrderDate >= startDate);
+        }
+        else
+        {
+            var cutoffDate = DateTime.Now.AddDays(-days).Date;
+            query = query.Where(o => o.OrderDate >= cutoffDate);
+        }
+
+        if (toDate.HasValue)
+        {
+            var endDate = toDate.Value.Date.AddDays(1);
+            query = query.Where(o => o.OrderDate < endDate);
+        }
+
+        return query
             .GroupBy(o => o.OrderDate.Date)
             .Select(g => new SalesReport
             {

@@ -21,7 +21,13 @@ public sealed class CartItemViewModel : ObservableObject
     public int Quantity
     {
         get => _quantity;
-        set => SetProperty(ref _quantity, value);
+        set
+        {
+            if (SetProperty(ref _quantity, value))
+            {
+                OnPropertyChanged(nameof(LineTotal));
+            }
+        }
     }
 
     public decimal LineTotal => Product.UnitPrice * Quantity;
