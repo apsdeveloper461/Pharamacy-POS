@@ -68,6 +68,15 @@
                         <Button Content="Open Reports" Height="32" Command="{Binding OpenReportsCommand}" />
                     </StackPanel>
                 </Border>
+
+                <Border Width="260" Height="160" Margin="0,0,16,16" Background="White" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="14" Padding="16"
+                        Visibility="{Binding CanAccessUsers, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel>
+                        <TextBlock Text="User Management" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="Add users, update profiles, and assign roles." Foreground="#6B7280" Margin="0,6,0,12" TextWrapping="Wrap" />
+                        <Button Content="Open Users" Height="32" Command="{Binding OpenUserManagementCommand}" />
+                    </StackPanel>
+                </Border>
             </WrapPanel>
         </ScrollViewer>
     </Grid>

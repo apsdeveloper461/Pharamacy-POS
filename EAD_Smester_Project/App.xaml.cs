@@ -19,8 +19,9 @@ namespace EAD_Smester_Project
             var pdfService = new PdfService(dbContextFactory);
             var orderHistoryService = new OrderHistoryService(dbContextFactory);
             var reportService = new ReportService(dbContextFactory);
+            var userService = new UserService(dbContextFactory);
 
-            var mainWindow = new MainWindow(authService, productService, orderService, pdfService, orderHistoryService, reportService);
+            var mainWindow = new MainWindow(authService, productService, orderService, pdfService, orderHistoryService, reportService, userService);
             mainWindow.Show();
         }
     }

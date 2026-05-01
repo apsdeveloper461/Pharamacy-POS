@@ -13,11 +13,13 @@ public sealed class MainViewModel : ObservableObject
     private readonly IPdfService _pdfService;
     private readonly IOrderHistoryService _orderHistoryService;
     private readonly IReportService _reportService;
+    private readonly IUserService _userService;
     private readonly RelayCommand _navigateDashboardCommand;
     private readonly RelayCommand _navigateProductsCommand;
     private readonly RelayCommand _navigateBillingCommand;
     private readonly RelayCommand _navigateOrdersCommand;
     private readonly RelayCommand _navigateReportsCommand;
+    private readonly RelayCommand _navigateUsersCommand;
     private readonly RelayCommand _logoutCommand;
     private ObservableObject _currentViewModel;
     private User? _loggedInUser;
@@ -37,9 +39,10 @@ public sealed class MainViewModel : ObservableObject
         public const string Billing = "Billing";
         public const string Orders = "Orders";
         public const string Reports = "Reports";
+        public const string Users = "Users";
     }
 
-    public MainViewModel(IAuthService authService, IProductService productService, IOrderService orderService, IPdfService pdfService, IOrderHistoryService orderHistoryService, IReportService reportService)
+    public MainViewModel(IAuthService authService, IProductService productService, IOrderService orderService, IPdfService pdfService, IOrderHistoryService orderHistoryService, IReportService reportService, IUserService userService)
     {
         _authService = authService;
         _productService = productService;
@@ -47,11 +50,13 @@ public sealed class MainViewModel : ObservableObject
         _pdfService = pdfService;
         _orderHistoryService = orderHistoryService;
         _reportService = reportService;
+        _userService = userService;
         _navigateDashboardCommand = new RelayCommand(OpenDashboard, () => IsAuthenticated);
         _navigateProductsCommand = new RelayCommand(OpenProducts, () => IsAuthenticated && CanAccessProducts);
         _navigateBillingCommand = new RelayCommand(OpenBilling, () => IsAuthenticated && CanAccessBilling);
         _navigateOrdersCommand = new RelayCommand(OpenOrderHistory, () => IsAuthenticated && CanAccessOrders);
         _navigateReportsCommand = new RelayCommand(OpenReports, () => IsAuthenticated && CanAccessReports);
+        _navigateUsersCommand = new RelayCommand(OpenUserManagement, () => IsAuthenticated && CanAccessUsers);
         _logoutCommand = new RelayCommand(OnLogout, () => IsAuthenticated);
         _currentViewModel = CreateLoginViewModel();
     }
@@ -94,6 +99,7 @@ public sealed class MainViewModel : ObservableObject
                 OnPropertyChanged(nameof(IsBillingActive));
                 OnPropertyChanged(nameof(IsOrdersActive));
                 OnPropertyChanged(nameof(IsReportsActive));
+                OnPropertyChanged(nameof(IsUsersActive));
             }
         }
     }
@@ -112,6 +118,8 @@ public sealed class MainViewModel : ObservableObject
 
     public bool CanAccessReports => IsInRole(AdminRole) || IsInRole(ManagerRole);
 
+    public bool CanAccessUsers => IsInRole(AdminRole);
+
     public bool IsDashboardActive => CurrentPageKey == PageKeys.Dashboard;
 
     public bool IsProductsActive => CurrentPageKey == PageKeys.Products;
@@ -122,6 +130,8 @@ public sealed class MainViewModel : ObservableObject
 
     public bool IsReportsActive => CurrentPageKey == PageKeys.Reports;
 
+    public bool IsUsersActive => CurrentPageKey == PageKeys.Users;
+
     public ICommand NavigateDashboardCommand => _navigateDashboardCommand;
 
     public ICommand NavigateProductsCommand => _navigateProductsCommand;
@@ -131,6 +141,8 @@ public sealed class MainViewModel : ObservableObject
     public ICommand NavigateOrdersCommand => _navigateOrdersCommand;
 
     public ICommand NavigateReportsCommand => _navigateReportsCommand;
+
+    public ICommand NavigateUsersCommand => _navigateUsersCommand;
 
     public ICommand LogoutCommand => _logoutCommand;
 
@@ -152,7 +164,7 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
 
-        SetCurrentView(new DashboardViewModel(_loggedInUser, OpenProducts, OpenBilling, OpenOrderHistory, OpenReports, OnLogout), PageKeys.Dashboard, "Dashboard");
+        SetCurrentView(new DashboardViewModel(_loggedInUser, OpenProducts, OpenBilling, OpenOrderHistory, OpenReports, OpenUserManagement, OnLogout), PageKeys.Dashboard, "Dashboard");
     }
 
     private void OpenProducts()
@@ -190,6 +202,11 @@ public sealed class MainViewModel : ObservableObject
         SetCurrentView(new ReportsViewModel(_reportService, BackToDashboard), PageKeys.Reports, "Reports & Analytics");
     }
 
+    private void OpenUserManagement()
+    {
+        SetCurrentView(new UserManagementViewModel(_userService, BackToDashboard), PageKeys.Users, "User Management");
+    }
+
     private void BackToDashboard()
     {
         if (_loggedInUser is null)
@@ -224,12 +241,14 @@ public sealed class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(CanAccessBilling));
         OnPropertyChanged(nameof(CanAccessOrders));
         OnPropertyChanged(nameof(CanAccessReports));
+        OnPropertyChanged(nameof(CanAccessUsers));
         OnPropertyChanged(nameof(SidebarWidth));
         _navigateDashboardCommand.RaiseCanExecuteChanged();
         _navigateProductsCommand.RaiseCanExecuteChanged();
         _navigateBillingCommand.RaiseCanExecuteChanged();
         _navigateOrdersCommand.RaiseCanExecuteChanged();
         _navigateReportsCommand.RaiseCanExecuteChanged();
+        _navigateUsersCommand.RaiseCanExecuteChanged();
         _logoutCommand.RaiseCanExecuteChanged();
     }
 
