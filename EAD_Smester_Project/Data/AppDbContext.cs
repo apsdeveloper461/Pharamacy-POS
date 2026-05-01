@@ -18,12 +18,13 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.ToTable("Roles");
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Name).HasMaxLength(50).IsRequired();
+            entity.Property(x => x.IsActive).IsRequired();
             entity.HasIndex(x => x.Name).IsUnique();
 
             entity.HasData(
-                new Role { Id = 1, Name = "Admin" },
-                new Role { Id = 2, Name = "Cashier" },
-                new Role { Id = 3, Name = "Manager" });
+                new Role { Id = 1, Name = "Admin", IsActive = true },
+                new Role { Id = 2, Name = "Cashier", IsActive = true },
+                new Role { Id = 3, Name = "Manager", IsActive = true });
         });
 
         modelBuilder.Entity<User>(entity =>

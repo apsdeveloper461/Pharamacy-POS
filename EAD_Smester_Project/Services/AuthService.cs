@@ -33,6 +33,13 @@ public sealed class AuthService(AppDbContextFactory dbContextFactory) : IAuthSer
             return false;
         }
 
+        if (!user.Password.Equals(password, StringComparison.Ordinal))
+        {
+            validationMessage = "Invalid username or password.";
+            user = null;
+            return false;
+        }
+
         if (!user.IsActive)
         {
             validationMessage = "This user is inactive. Contact admin.";
@@ -40,9 +47,9 @@ public sealed class AuthService(AppDbContextFactory dbContextFactory) : IAuthSer
             return false;
         }
 
-        if (!user.Password.Equals(password, StringComparison.Ordinal))
+        if (user.Role is null || !user.Role.IsActive)
         {
-            validationMessage = "Invalid username or password.";
+            validationMessage = "This role is inactive. Contact admin.";
             user = null;
             return false;
         }
