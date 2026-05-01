@@ -135,16 +135,34 @@ public sealed class UserManagementViewModel : ObservableObject
             return false;
         }
 
+        if (Username.Trim().Length < 3)
+        {
+            StatusMessage = "Username must be at least 3 characters long.";
+            return false;
+        }
+
+        if (Roles.All(role => role.Id != SelectedRoleId))
+        {
+            StatusMessage = "Please select a valid role.";
+            return false;
+        }
+
+        if (SelectedUser is null && string.IsNullOrWhiteSpace(Password))
+        {
+            StatusMessage = "Password is required for new users.";
+            return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(Password) && Password.Trim().Length < 6)
+        {
+            StatusMessage = "Password must be at least 6 characters long.";
+            return false;
+        }
+
         try
         {
             if (SelectedUser is null)
             {
-                if (string.IsNullOrWhiteSpace(Password))
-                {
-                    StatusMessage = "Password is required for new users.";
-                    return false;
-                }
-
                 var newUser = _userService.AddUser(Username, Password, SelectedRoleId);
                 Users.Add(newUser);
                 SelectedUser = newUser;

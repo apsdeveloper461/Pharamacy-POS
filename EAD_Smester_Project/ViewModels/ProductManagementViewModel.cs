@@ -226,6 +226,18 @@ public sealed class ProductManagementViewModel : ObservableObject
             return false;
         }
 
+        if (string.IsNullOrWhiteSpace(Category))
+        {
+            StatusMessage = "Product category is required.";
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(Barcode))
+        {
+            StatusMessage = "Barcode is required.";
+            return false;
+        }
+
         if (UnitPrice < 0)
         {
             StatusMessage = "Unit price cannot be negative.";
@@ -235,6 +247,12 @@ public sealed class ProductManagementViewModel : ObservableObject
         if (StockQuantity < 0)
         {
             StatusMessage = "Stock quantity cannot be negative.";
+            return false;
+        }
+
+        if (ExpiryDate.HasValue && ExpiryDate.Value.Date < DateTime.Today)
+        {
+            StatusMessage = "Expiry date cannot be in the past.";
             return false;
         }
 
@@ -274,8 +292,17 @@ public sealed class ProductManagementViewModel : ObservableObject
             }
 
             UpdateQrCodePreview();
-            SaveQrCodeToDisk(savedProduct);
-            StatusMessage = "Product saved successfully.";
+
+            try
+            {
+                SaveQrCodeToDisk(savedProduct);
+            }
+            catch
+            {
+                // QR saving should not block product save.
+            }
+
+            StatusMessage = SelectedProduct?.Id == 0 ? "Product saved successfully." : "Product saved successfully.";
             return true;
         }
         catch (Exception ex)

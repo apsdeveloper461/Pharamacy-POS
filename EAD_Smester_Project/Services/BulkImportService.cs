@@ -41,12 +41,17 @@ public sealed class BulkImportService(AppDbContextFactory dbContextFactory) : IB
             var category = columns[1].Trim();
             var barcode = columns[2].Trim();
 
-            if (!decimal.TryParse(columns[3].Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var unitPrice))
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(category) || string.IsNullOrWhiteSpace(barcode))
             {
                 continue;
             }
 
-            if (!int.TryParse(columns[4].Trim(), out var stockQuantity))
+            if (!decimal.TryParse(columns[3].Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var unitPrice) || unitPrice < 0)
+            {
+                continue;
+            }
+
+            if (!int.TryParse(columns[4].Trim(), out var stockQuantity) || stockQuantity < 0)
             {
                 continue;
             }
@@ -54,9 +59,13 @@ public sealed class BulkImportService(AppDbContextFactory dbContextFactory) : IB
             DateTime? expiryDate = null;
             if (columns.Length > 5 && !string.IsNullOrWhiteSpace(columns[5].Trim()))
             {
-                if (DateTime.TryParse(columns[5].Trim(), out var parsedDate))
+                if (DateTime.TryParse(columns[5].Trim(), out var parsedDate) && parsedDate.Date >= DateTime.Today)
                 {
                     expiryDate = parsedDate;
+                }
+                else
+                {
+                    continue;
                 }
             }
 
