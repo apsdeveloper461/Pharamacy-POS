@@ -13,6 +13,7 @@ public sealed class UserManagementViewModel : ObservableObject
 
     private User? _selectedUser;
     private string _username = string.Empty;
+    private string _password = string.Empty;
     private int _selectedRoleId;
     private bool _isActive = true;
     private string _statusMessage = string.Empty;
@@ -48,6 +49,7 @@ public sealed class UserManagementViewModel : ObservableObject
                     Username = value.Username;
                     SelectedRoleId = value.RoleId;
                     IsActive = value.IsActive;
+                    Password = string.Empty;
                 }
 
                 (DeleteCommand as RelayCommand)?.RaiseCanExecuteChanged();
@@ -59,6 +61,12 @@ public sealed class UserManagementViewModel : ObservableObject
     {
         get => _username;
         set => SetProperty(ref _username, value);
+    }
+
+    public string Password
+    {
+        get => _password;
+        set => SetProperty(ref _password, value);
     }
 
     public int SelectedRoleId
@@ -116,14 +124,21 @@ public sealed class UserManagementViewModel : ObservableObject
         {
             if (SelectedUser is null)
             {
-                var newUser = _userService.AddUser(Username, "123456", SelectedRoleId);
+                if (string.IsNullOrWhiteSpace(Password))
+                {
+                    StatusMessage = "Password is required for new users.";
+                    return;
+                }
+
+                var newUser = _userService.AddUser(Username, Password, SelectedRoleId);
                 Users.Add(newUser);
                 SelectedUser = newUser;
+                Password = string.Empty;
                 StatusMessage = "User created successfully.";
                 return;
             }
 
-            var updated = _userService.UpdateUser(SelectedUser.Id, Username, SelectedRoleId, IsActive);
+            var updated = _userService.UpdateUser(SelectedUser.Id, Username, SelectedRoleId, IsActive, string.IsNullOrWhiteSpace(Password) ? null : Password);
             SelectedUser.Username = updated.Username;
             SelectedUser.RoleId = updated.RoleId;
             SelectedUser.IsActive = updated.IsActive;
@@ -133,6 +148,7 @@ public sealed class UserManagementViewModel : ObservableObject
             }
 
             OnPropertyChanged(nameof(Users));
+            Password = string.Empty;
             StatusMessage = "User updated successfully.";
         }
         catch (Exception ex)
@@ -165,6 +181,7 @@ public sealed class UserManagementViewModel : ObservableObject
     {
         SelectedUser = null;
         Username = string.Empty;
+        Password = string.Empty;
         IsActive = true;
         StatusMessage = string.Empty;
 

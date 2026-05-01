@@ -179,7 +179,7 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
 
-        SetCurrentView(new BillingViewModel(_loggedInUser, _productService, _orderService, BackToDashboard), PageKeys.Billing, "Billing");
+        SetCurrentView(new BillingViewModel(_loggedInUser, _productService, _orderService, BackToDashboard, ViewOrderDetails), PageKeys.Billing, "Billing");
     }
 
     private void OpenOrderHistory()

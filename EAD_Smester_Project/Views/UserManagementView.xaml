@@ -39,6 +39,9 @@
                     <TextBlock Text="Username" />
                     <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,10" />
 
+                    <TextBlock Text="Password" />
+                    <TextBox Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,10" />
+
                     <TextBlock Text="Role" />
                     <ComboBox ItemsSource="{Binding Roles}" 
                               SelectedValuePath="Id"

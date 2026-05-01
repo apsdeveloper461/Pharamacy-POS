@@ -46,7 +46,7 @@ public sealed class UserService(AppDbContextFactory dbContextFactory) : IUserSer
         return user;
     }
 
-    public User UpdateUser(int userId, string username, int roleId, bool isActive)
+    public User UpdateUser(int userId, string username, int roleId, bool isActive, string? password = null)
     {
         if (string.IsNullOrWhiteSpace(username))
         {
@@ -67,6 +67,10 @@ public sealed class UserService(AppDbContextFactory dbContextFactory) : IUserSer
         user.Username = username.Trim();
         user.RoleId = roleId;
         user.IsActive = isActive;
+        if (!string.IsNullOrWhiteSpace(password))
+        {
+            user.Password = password.Trim();
+        }
 
         dbContext.SaveChanges();
         dbContext.Entry(user).Reference(u => u.Role).Load();

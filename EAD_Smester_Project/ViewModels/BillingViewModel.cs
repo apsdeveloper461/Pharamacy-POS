@@ -14,6 +14,7 @@ public sealed class BillingViewModel : ObservableObject
     private readonly IOrderService _orderService;
     private readonly User _currentUser;
     private readonly Action _backAction;
+    private readonly Action<Order> _viewOrderDetailsAction;
 
     private string _searchTerm = string.Empty;
     private Product? _selectedProduct;
@@ -22,12 +23,13 @@ public sealed class BillingViewModel : ObservableObject
     private decimal _discountAmount;
     private string _statusMessage = string.Empty;
 
-    public BillingViewModel(User currentUser, IProductService productService, IOrderService orderService, Action backAction)
+    public BillingViewModel(User currentUser, IProductService productService, IOrderService orderService, Action backAction, Action<Order> viewOrderDetailsAction)
     {
         _currentUser = currentUser;
         _productService = productService;
         _orderService = orderService;
         _backAction = backAction;
+        _viewOrderDetailsAction = viewOrderDetailsAction;
 
         Products = new ObservableCollection<Product>();
         CartItems = new ObservableCollection<CartItemViewModel>();
@@ -223,6 +225,7 @@ public sealed class BillingViewModel : ObservableObject
             SelectedCartItem = null;
             LoadProducts(SearchTerm);
             UpdateTotals();
+            _viewOrderDetailsAction(order);
         }
         catch (Exception ex)
         {
