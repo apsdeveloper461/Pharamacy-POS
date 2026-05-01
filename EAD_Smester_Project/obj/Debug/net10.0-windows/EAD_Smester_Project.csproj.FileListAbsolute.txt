@@ -81,3 +81,4 @@ C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\obj\Debug\ne
 C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\obj\Debug\net10.0-windows\Views\UserManagementView.baml
 C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\obj\Debug\net10.0-windows\Views\BulkImportView.g.cs
 C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\obj\Debug\net10.0-windows\Views\UserManagementView.g.cs
+C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\obj\Debug\net10.0-windows\Themes\Theme.baml

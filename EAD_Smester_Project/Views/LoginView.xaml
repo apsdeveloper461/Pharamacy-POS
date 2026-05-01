@@ -24,7 +24,7 @@
                 <DropShadowEffect BlurRadius="18" ShadowDepth="2" Color="#1F2937" Opacity="0.12" />
             </Border.Effect>
             <StackPanel>
-                <TextBlock Text="Welcome back" FontSize="14" Foreground="#6B7280" />
+                <TextBlock Text="Welcome back" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" />
                 <TextBlock Text="Pharmacy POS"
                            FontSize="26"
                            FontWeight="SemiBold"

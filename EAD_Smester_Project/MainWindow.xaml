@@ -11,6 +11,7 @@
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
             <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Margin" Value="0,0,0,8" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -23,14 +24,20 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#E0E7FF" />
-                                <Setter Property="BorderBrush" Value="#C7D2FE" />
+                                <Setter Property="Background" Value="#E0F2F1" />
+                                <Setter Property="BorderBrush" Value="#99F6E4" />
                                 <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding DataContext.IsSidebarExpanded, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                    <Setter Property="HorizontalContentAlignment" Value="Center" />
+                    <Setter Property="Padding" Value="12" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
     </Window.Resources>
     <Grid>
@@ -77,7 +84,7 @@
                     </ToggleButton>
                 </Grid>
 
-                <StackPanel Grid.Row="1" Margin="0,0,0,16">
+                <StackPanel Grid.Row="1" Margin="0,0,0,12">
                     <TextBlock Text="Navigation"
                                FontSize="12"
                                Foreground="{StaticResource TextSecondaryBrush}"
@@ -85,14 +92,14 @@
                                Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
                 </StackPanel>
 
-                <StackPanel Grid.Row="2" VerticalAlignment="Top">
+                <StackPanel Grid.Row="2" VerticalAlignment="Top" Margin="0,4,0,0">
                     <Button Command="{Binding NavigateDashboardCommand}" ToolTip="Dashboard">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsDashboardActive}" Value="True">
-                                        <Setter Property="Background" Value="#EEF2FF" />
-                                        <Setter Property="BorderBrush" Value="#C7D2FE" />
+                                        <Setter Property="Background" Value="#CCFBF1" />
+                                        <Setter Property="BorderBrush" Value="#99F6E4" />
                                         <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -111,8 +118,8 @@
                             <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsProductsActive}" Value="True">
-                                        <Setter Property="Background" Value="#EEF2FF" />
-                                        <Setter Property="BorderBrush" Value="#C7D2FE" />
+                                        <Setter Property="Background" Value="#CCFBF1" />
+                                        <Setter Property="BorderBrush" Value="#99F6E4" />
                                         <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -131,8 +138,8 @@
                             <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsBillingActive}" Value="True">
-                                        <Setter Property="Background" Value="#EEF2FF" />
-                                        <Setter Property="BorderBrush" Value="#C7D2FE" />
+                                        <Setter Property="Background" Value="#CCFBF1" />
+                                        <Setter Property="BorderBrush" Value="#99F6E4" />
                                         <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -151,8 +158,8 @@
                             <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsOrdersActive}" Value="True">
-                                        <Setter Property="Background" Value="#EEF2FF" />
-                                        <Setter Property="BorderBrush" Value="#C7D2FE" />
+                                        <Setter Property="Background" Value="#CCFBF1" />
+                                        <Setter Property="BorderBrush" Value="#99F6E4" />
                                         <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -171,8 +178,8 @@
                             <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsReportsActive}" Value="True">
-                                        <Setter Property="Background" Value="#EEF2FF" />
-                                        <Setter Property="BorderBrush" Value="#C7D2FE" />
+                                        <Setter Property="Background" Value="#CCFBF1" />
+                                        <Setter Property="BorderBrush" Value="#99F6E4" />
                                         <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>

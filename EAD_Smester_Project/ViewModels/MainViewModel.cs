@@ -74,7 +74,7 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    public double SidebarWidth => IsAuthenticated ? (IsSidebarExpanded ? 220 : 64) : 0;
+    public double SidebarWidth => IsAuthenticated ? (IsSidebarExpanded ? 240 : 72) : 0;
 
     public bool IsAuthenticated => _loggedInUser is not null;
 

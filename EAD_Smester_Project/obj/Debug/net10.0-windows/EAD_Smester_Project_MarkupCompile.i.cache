@@ -10,11 +10,11 @@ none
 false
 TRACE;DEBUG;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
 C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\App.xaml
-10-1460628415
+11-1635444398
 
 571584022565
 238-424190141
-MainWindow.xaml;Views\BillingView.xaml;Views\BulkImportView.xaml;Views\DashboardView.xaml;Views\LoginView.xaml;Views\OrderDetailsView.xaml;Views\OrderHistoryView.xaml;Views\ProductManagementView.xaml;Views\ReportsView.xaml;Views\UserManagementView.xaml;
+MainWindow.xaml;Themes\Theme.xaml;Views\BillingView.xaml;Views\BulkImportView.xaml;Views\DashboardView.xaml;Views\LoginView.xaml;Views\OrderDetailsView.xaml;Views\OrderHistoryView.xaml;Views\ProductManagementView.xaml;Views\ReportsView.xaml;Views\UserManagementView.xaml;
 
 True
 

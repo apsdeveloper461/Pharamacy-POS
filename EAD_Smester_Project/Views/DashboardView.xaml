@@ -20,13 +20,13 @@
 
                 <StackPanel>
                     <TextBlock Text="{Binding WelcomeText}" FontSize="24" FontWeight="SemiBold" />
-                    <TextBlock Text="Choose an area to continue your work." Foreground="#6B7280" Margin="0,6,0,0" />
+                    <TextBlock Text="Choose an area to continue your work." Foreground="{StaticResource TextSecondaryBrush}" Margin="0,6,0,0" />
                 </StackPanel>
 
-                <Border Grid.Column="1" Background="#EEF2FF" CornerRadius="12" Padding="12,6" VerticalAlignment="Center">
+                <Border Grid.Column="1" Background="#ECFDF5" CornerRadius="12" Padding="12,6" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Role:" Foreground="#4338CA" FontSize="12" />
-                        <TextBlock Text="{Binding RoleName}" Foreground="#4338CA" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0" />
+                        <TextBlock Text="Role:" Foreground="#047857" FontSize="12" />
+                        <TextBlock Text="{Binding RoleName}" Foreground="#047857" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0" />
                     </StackPanel>
                 </Border>
             </Grid>

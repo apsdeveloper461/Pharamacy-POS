@@ -18,7 +18,7 @@
             </Grid.ColumnDefinitions>
             <StackPanel>
                 <TextBlock Text="Order History" FontSize="18" FontWeight="SemiBold" />
-                <TextBlock Text="Review recent orders and generate details." Foreground="#6B7280" FontSize="12" />
+                <TextBlock Text="Review recent orders and generate details." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
             </StackPanel>
             <Button Grid.Column="1"
                     Content="Back to Dashboard"
@@ -67,7 +67,7 @@
                     <TextBlock Text="{Binding SelectedOrderSummary}"
                                TextWrapping="Wrap"
                                FontSize="12"
-                               Foreground="#374151"
+                               Foreground="{StaticResource TextSecondaryBrush}"
                                Margin="0,0,0,12" />
 
                     <Button Content="View Details"
