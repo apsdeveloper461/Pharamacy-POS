@@ -31,53 +31,91 @@
                 </Border>
             </Grid>
         </Border>
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <WrapPanel>
-                <Border Width="260" Height="160" Margin="0,0,16,16" Background="White" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="14" Padding="16"
-                        Visibility="{Binding CanAccessProducts, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <StackPanel>
-                        <TextBlock Text="Products" FontSize="16" FontWeight="SemiBold" />
-                        <TextBlock Text="Manage inventory, pricing, and product details." Foreground="#6B7280" Margin="0,6,0,12" TextWrapping="Wrap" />
-                        <Button Content="Open Products" Height="32" Command="{Binding OpenProductsCommand}" />
-                    </StackPanel>
-                </Border>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock Text="Quick actions" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12" />
+                <WrapPanel>
+                    <Border MinWidth="220" MaxWidth="320" MinHeight="150" Margin="0,0,16,16" Background="White" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="14" Padding="16"
+                            Visibility="{Binding CanAccessProducts, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0">
+                                <TextBlock Text="Products" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="Manage inventory, pricing, and product details." Foreground="#6B7280" Margin="0,6,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Row="2" Content="Open Products" Height="32" Command="{Binding OpenProductsCommand}" HorizontalAlignment="Left" />
+                        </Grid>
+                    </Border>
 
-                <Border Width="260" Height="160" Margin="0,0,16,16" Background="White" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="14" Padding="16"
-                        Visibility="{Binding CanAccessBilling, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <StackPanel>
-                        <TextBlock Text="Billing" FontSize="16" FontWeight="SemiBold" />
-                        <TextBlock Text="Create invoices, apply discounts, and checkout quickly." Foreground="#6B7280" Margin="0,6,0,12" TextWrapping="Wrap" />
-                        <Button Content="Open Billing" Height="32" Command="{Binding OpenBillingCommand}" />
-                    </StackPanel>
-                </Border>
+                    <Border MinWidth="220" MaxWidth="320" MinHeight="150" Margin="0,0,16,16" Background="White" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="14" Padding="16"
+                            Visibility="{Binding CanAccessBilling, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0">
+                                <TextBlock Text="Billing" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="Create invoices, apply discounts, and checkout quickly." Foreground="#6B7280" Margin="0,6,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Row="2" Content="Open Billing" Height="32" Command="{Binding OpenBillingCommand}" HorizontalAlignment="Left" />
+                        </Grid>
+                    </Border>
 
-                <Border Width="260" Height="160" Margin="0,0,16,16" Background="White" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="14" Padding="16"
-                        Visibility="{Binding CanAccessOrders, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <StackPanel>
-                        <TextBlock Text="Orders" FontSize="16" FontWeight="SemiBold" />
-                        <TextBlock Text="Track recent orders, receipts, and history." Foreground="#6B7280" Margin="0,6,0,12" TextWrapping="Wrap" />
-                        <Button Content="Open Orders" Height="32" Command="{Binding OpenOrderHistoryCommand}" />
-                    </StackPanel>
-                </Border>
+                    <Border MinWidth="220" MaxWidth="320" MinHeight="150" Margin="0,0,16,16" Background="White" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="14" Padding="16"
+                            Visibility="{Binding CanAccessOrders, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0">
+                                <TextBlock Text="Orders" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="Track recent orders, receipts, and history." Foreground="#6B7280" Margin="0,6,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Row="2" Content="Open Orders" Height="32" Command="{Binding OpenOrderHistoryCommand}" HorizontalAlignment="Left" />
+                        </Grid>
+                    </Border>
 
-                <Border Width="260" Height="160" Margin="0,0,16,16" Background="White" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="14" Padding="16"
-                        Visibility="{Binding CanAccessReports, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <StackPanel>
-                        <TextBlock Text="Reports" FontSize="16" FontWeight="SemiBold" />
-                        <TextBlock Text="Review sales performance and stock trends." Foreground="#6B7280" Margin="0,6,0,12" TextWrapping="Wrap" />
-                        <Button Content="Open Reports" Height="32" Command="{Binding OpenReportsCommand}" />
-                    </StackPanel>
-                </Border>
+                    <Border MinWidth="220" MaxWidth="320" MinHeight="150" Margin="0,0,16,16" Background="White" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="14" Padding="16"
+                            Visibility="{Binding CanAccessReports, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0">
+                                <TextBlock Text="Reports" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="Review sales performance and stock trends." Foreground="#6B7280" Margin="0,6,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Row="2" Content="Open Reports" Height="32" Command="{Binding OpenReportsCommand}" HorizontalAlignment="Left" />
+                        </Grid>
+                    </Border>
 
-                <Border Width="260" Height="160" Margin="0,0,16,16" Background="White" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="14" Padding="16"
-                        Visibility="{Binding CanAccessUsers, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <StackPanel>
-                        <TextBlock Text="User Management" FontSize="16" FontWeight="SemiBold" />
-                        <TextBlock Text="Add users, update profiles, and assign roles." Foreground="#6B7280" Margin="0,6,0,12" TextWrapping="Wrap" />
-                        <Button Content="Open Users" Height="32" Command="{Binding OpenUserManagementCommand}" />
-                    </StackPanel>
-                </Border>
-            </WrapPanel>
+                    <Border MinWidth="220" MaxWidth="320" MinHeight="150" Margin="0,0,16,16" Background="White" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="14" Padding="16"
+                            Visibility="{Binding CanAccessUsers, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0">
+                                <TextBlock Text="User Management" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="Add users, update profiles, and assign roles." Foreground="#6B7280" Margin="0,6,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Row="2" Content="Open Users" Height="32" Command="{Binding OpenUserManagementCommand}" HorizontalAlignment="Left" />
+                        </Grid>
+                    </Border>
+                </WrapPanel>
+            </StackPanel>
         </ScrollViewer>
     </Grid>
 </UserControl>
