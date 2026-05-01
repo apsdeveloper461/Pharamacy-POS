@@ -1,8 +1,14 @@
 using EAD_Smester_Project.Core;
 using EAD_Smester_Project.Models;
 using EAD_Smester_Project.Services;
+using QRCoder;
 using System.Collections.ObjectModel;
+using System.IO;
+using System.Text;
+using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace EAD_Smester_Project.ViewModels;
 
@@ -20,6 +26,8 @@ public sealed class ProductManagementViewModel : ObservableObject
     private int _stockQuantity;
     private DateTime? _expiryDate;
     private string _statusMessage = string.Empty;
+    private ImageSource? _qrCodeImage;
+    private string _productShareText = string.Empty;
 
     public ProductManagementViewModel(IProductService productService, Action backAction)
     {
@@ -33,6 +41,8 @@ public sealed class ProductManagementViewModel : ObservableObject
         SaveCommand = new RelayCommand(Save);
         DeleteCommand = new RelayCommand(Delete, () => SelectedProduct is not null);
         NewCommand = new RelayCommand(ClearForm);
+        CopyShareCommand = new RelayCommand(CopyShareText, () => !string.IsNullOrWhiteSpace(ProductShareText));
+        SaveQrCodeCommand = new RelayCommand(SaveQrCodeImage, () => !string.IsNullOrWhiteSpace(ProductShareText));
 
         LoadProducts();
     }
@@ -55,8 +65,14 @@ public sealed class ProductManagementViewModel : ObservableObject
                     StockQuantity = value.StockQuantity;
                     ExpiryDate = value.ExpiryDate;
                 }
+                else
+                {
+                    UpdateQrCodePreview();
+                }
 
                 (DeleteCommand as RelayCommand)?.RaiseCanExecuteChanged();
+                (CopyShareCommand as RelayCommand)?.RaiseCanExecuteChanged();
+                (SaveQrCodeCommand as RelayCommand)?.RaiseCanExecuteChanged();
             }
         }
     }
@@ -70,37 +86,92 @@ public sealed class ProductManagementViewModel : ObservableObject
     public string Name
     {
         get => _name;
-        set => SetProperty(ref _name, value);
+        set
+        {
+            if (SetProperty(ref _name, value))
+            {
+                UpdateQrCodePreview();
+            }
+        }
     }
 
     public string Category
     {
         get => _category;
-        set => SetProperty(ref _category, value);
+        set
+        {
+            if (SetProperty(ref _category, value))
+            {
+                UpdateQrCodePreview();
+            }
+        }
     }
 
     public string Barcode
     {
         get => _barcode;
-        set => SetProperty(ref _barcode, value);
+        set
+        {
+            if (SetProperty(ref _barcode, value))
+            {
+                UpdateQrCodePreview();
+            }
+        }
     }
 
     public decimal UnitPrice
     {
         get => _unitPrice;
-        set => SetProperty(ref _unitPrice, value);
+        set
+        {
+            if (SetProperty(ref _unitPrice, value))
+            {
+                UpdateQrCodePreview();
+            }
+        }
     }
 
     public int StockQuantity
     {
         get => _stockQuantity;
-        set => SetProperty(ref _stockQuantity, value);
+        set
+        {
+            if (SetProperty(ref _stockQuantity, value))
+            {
+                UpdateQrCodePreview();
+            }
+        }
     }
 
     public DateTime? ExpiryDate
     {
         get => _expiryDate;
-        set => SetProperty(ref _expiryDate, value);
+        set
+        {
+            if (SetProperty(ref _expiryDate, value))
+            {
+                UpdateQrCodePreview();
+            }
+        }
+    }
+
+    public ImageSource? QrCodeImage
+    {
+        get => _qrCodeImage;
+        private set => SetProperty(ref _qrCodeImage, value);
+    }
+
+    public string ProductShareText
+    {
+        get => _productShareText;
+        private set
+        {
+            if (SetProperty(ref _productShareText, value))
+            {
+                (CopyShareCommand as RelayCommand)?.RaiseCanExecuteChanged();
+                (SaveQrCodeCommand as RelayCommand)?.RaiseCanExecuteChanged();
+            }
+        }
     }
 
     public string StatusMessage
@@ -114,6 +185,8 @@ public sealed class ProductManagementViewModel : ObservableObject
     public ICommand SaveCommand { get; }
     public ICommand DeleteCommand { get; }
     public ICommand NewCommand { get; }
+    public ICommand CopyShareCommand { get; }
+    public ICommand SaveQrCodeCommand { get; }
 
     public bool TrySavePendingChanges()
     {
@@ -178,26 +251,31 @@ public sealed class ProductManagementViewModel : ObservableObject
 
         try
         {
+            Product savedProduct;
+
             if (SelectedProduct is null)
             {
-                var createdProduct = _productService.AddProduct(payload);
-                Products.Add(createdProduct);
-                SelectedProduct = createdProduct;
-                StatusMessage = "Product added successfully.";
-                return true;
+                savedProduct = _productService.AddProduct(payload);
+                Products.Add(savedProduct);
+                SelectedProduct = savedProduct;
             }
-
-            var selected = SelectedProduct;
-            var updatedProduct = _productService.UpdateProduct(payload);
-            var selectedIndex = Products.IndexOf(selected);
-
-            if (selectedIndex >= 0)
+            else
             {
-                Products[selectedIndex] = updatedProduct;
+                var selected = SelectedProduct;
+                savedProduct = _productService.UpdateProduct(payload);
+                var selectedIndex = Products.IndexOf(selected);
+
+                if (selectedIndex >= 0)
+                {
+                    Products[selectedIndex] = savedProduct;
+                }
+
+                SelectedProduct = savedProduct;
             }
 
-            SelectedProduct = updatedProduct;
-            StatusMessage = "Product updated successfully.";
+            UpdateQrCodePreview();
+            SaveQrCodeToDisk(savedProduct);
+            StatusMessage = "Product saved successfully.";
             return true;
         }
         catch (Exception ex)
@@ -236,6 +314,8 @@ public sealed class ProductManagementViewModel : ObservableObject
         UnitPrice = 0;
         StockQuantity = 0;
         ExpiryDate = null;
+        QrCodeImage = null;
+        ProductShareText = string.Empty;
         StatusMessage = string.Empty;
     }
 
@@ -247,5 +327,98 @@ public sealed class ProductManagementViewModel : ObservableObject
         }
 
         _backAction();
+    }
+
+    private void CopyShareText()
+    {
+        if (string.IsNullOrWhiteSpace(ProductShareText))
+        {
+            return;
+        }
+
+        Clipboard.SetText(ProductShareText);
+        StatusMessage = "Product details copied to clipboard.";
+    }
+
+    private void SaveQrCodeImage()
+    {
+        if (SelectedProduct is null || string.IsNullOrWhiteSpace(ProductShareText))
+        {
+            return;
+        }
+
+        SaveQrCodeToDisk(SelectedProduct, true);
+    }
+
+    private void UpdateQrCodePreview()
+    {
+        if (SelectedProduct is null)
+        {
+            QrCodeImage = null;
+            ProductShareText = string.Empty;
+            return;
+        }
+
+        var shareText = BuildShareText(SelectedProduct.Id);
+        ProductShareText = shareText;
+        QrCodeImage = CreateQrImage(shareText);
+    }
+
+    private string BuildShareText(int productId)
+    {
+        var builder = new StringBuilder();
+        builder.AppendLine("Pharmacy POS Product");
+        builder.AppendLine($"Product ID: {productId}");
+        builder.AppendLine($"Name: {Name}");
+        builder.AppendLine($"Category: {Category}");
+        builder.AppendLine($"Barcode: {Barcode}");
+        builder.AppendLine($"Unit Price: {UnitPrice:C}");
+        builder.AppendLine($"Stock Quantity: {StockQuantity}");
+        builder.AppendLine($"Expiry Date: {(ExpiryDate.HasValue ? ExpiryDate.Value.ToString("yyyy-MM-dd") : "N/A")}");
+        return builder.ToString();
+    }
+
+    private static ImageSource CreateQrImage(string payload)
+    {
+        using var generator = new QRCodeGenerator();
+        using var data = generator.CreateQrCode(payload, QRCodeGenerator.ECCLevel.Q);
+        var qrCode = new PngByteQRCode(data);
+        var pngBytes = qrCode.GetGraphic(20);
+
+        using var stream = new MemoryStream(pngBytes);
+        var bitmap = new BitmapImage();
+        bitmap.BeginInit();
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        bitmap.StreamSource = stream;
+        bitmap.EndInit();
+        bitmap.Freeze();
+        return bitmap;
+    }
+
+    private void SaveQrCodeToDisk(Product product, bool userInitiated = false)
+    {
+        if (string.IsNullOrWhiteSpace(ProductShareText))
+        {
+            return;
+        }
+
+        using var generator = new QRCodeGenerator();
+        using var data = generator.CreateQrCode(ProductShareText, QRCodeGenerator.ECCLevel.Q);
+        var qrCode = new PngByteQRCode(data);
+        var pngBytes = qrCode.GetGraphic(20);
+
+        var folderPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            "PharmacyPOS", "ProductQR");
+
+        Directory.CreateDirectory(folderPath);
+
+        var filePath = Path.Combine(folderPath, $"Product-{product.Id:D6}.png");
+        File.WriteAllBytes(filePath, pngBytes);
+
+        if (userInitiated)
+        {
+            StatusMessage = $"QR code saved to {filePath}";
+        }
     }
 }
