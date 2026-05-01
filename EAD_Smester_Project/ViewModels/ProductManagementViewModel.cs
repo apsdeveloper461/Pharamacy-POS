@@ -115,6 +115,16 @@ public sealed class ProductManagementViewModel : ObservableObject
     public ICommand DeleteCommand { get; }
     public ICommand NewCommand { get; }
 
+    public bool TrySavePendingChanges()
+    {
+        if (SelectedProduct is null)
+        {
+            return true;
+        }
+
+        return SaveCore();
+    }
+
     private void LoadProducts(string? searchTerm = null)
     {
         Products.Clear();
@@ -132,22 +142,27 @@ public sealed class ProductManagementViewModel : ObservableObject
 
     private void Save()
     {
+        SaveCore();
+    }
+
+    private bool SaveCore()
+    {
         if (string.IsNullOrWhiteSpace(Name))
         {
             StatusMessage = "Product name is required.";
-            return;
+            return false;
         }
 
         if (UnitPrice < 0)
         {
             StatusMessage = "Unit price cannot be negative.";
-            return;
+            return false;
         }
 
         if (StockQuantity < 0)
         {
             StatusMessage = "Stock quantity cannot be negative.";
-            return;
+            return false;
         }
 
         var payload = new Product
@@ -169,7 +184,7 @@ public sealed class ProductManagementViewModel : ObservableObject
                 Products.Add(createdProduct);
                 SelectedProduct = createdProduct;
                 StatusMessage = "Product added successfully.";
-                return;
+                return true;
             }
 
             var selected = SelectedProduct;
@@ -183,10 +198,12 @@ public sealed class ProductManagementViewModel : ObservableObject
 
             SelectedProduct = updatedProduct;
             StatusMessage = "Product updated successfully.";
+            return true;
         }
         catch (Exception ex)
         {
             StatusMessage = ex.Message;
+            return false;
         }
     }
 
@@ -224,6 +241,11 @@ public sealed class ProductManagementViewModel : ObservableObject
 
     private void Back()
     {
+        if (!TrySavePendingChanges())
+        {
+            return;
+        }
+
         _backAction();
     }
 }

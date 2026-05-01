@@ -16,5 +16,5 @@ C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\App.xaml
 238-424190141
 MainWindow.xaml;Themes\Theme.xaml;Views\BillingView.xaml;Views\BulkImportView.xaml;Views\DashboardView.xaml;Views\LoginView.xaml;Views\OrderDetailsView.xaml;Views\OrderHistoryView.xaml;Views\ProductManagementView.xaml;Views\ReportsView.xaml;Views\UserManagementView.xaml;
 
-False
+True
 

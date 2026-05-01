@@ -146,6 +146,16 @@ public sealed class MainViewModel : ObservableObject
 
     public ICommand LogoutCommand => _logoutCommand;
 
+    public bool TryPersistCurrentChanges()
+    {
+        return CurrentViewModel switch
+        {
+            ProductManagementViewModel productViewModel => productViewModel.TrySavePendingChanges(),
+            UserManagementViewModel userViewModel => userViewModel.TrySavePendingChanges(),
+            _ => true
+        };
+    }
+
     private LoginViewModel CreateLoginViewModel()
     {
         return new LoginViewModel(_authService, OnLoginSuccess);

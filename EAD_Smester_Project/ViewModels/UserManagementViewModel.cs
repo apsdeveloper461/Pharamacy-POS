@@ -92,6 +92,16 @@ public sealed class UserManagementViewModel : ObservableObject
     public ICommand DeleteCommand { get; }
     public ICommand NewCommand { get; }
 
+    public bool TrySavePendingChanges()
+    {
+        if (SelectedUser is null)
+        {
+            return true;
+        }
+
+        return SaveCore();
+    }
+
     private void LoadData()
     {
         Users.Clear();
@@ -114,10 +124,15 @@ public sealed class UserManagementViewModel : ObservableObject
 
     private void Save()
     {
+        SaveCore();
+    }
+
+    private bool SaveCore()
+    {
         if (string.IsNullOrWhiteSpace(Username))
         {
             StatusMessage = "Username is required.";
-            return;
+            return false;
         }
 
         try
@@ -127,7 +142,7 @@ public sealed class UserManagementViewModel : ObservableObject
                 if (string.IsNullOrWhiteSpace(Password))
                 {
                     StatusMessage = "Password is required for new users.";
-                    return;
+                    return false;
                 }
 
                 var newUser = _userService.AddUser(Username, Password, SelectedRoleId);
@@ -135,7 +150,7 @@ public sealed class UserManagementViewModel : ObservableObject
                 SelectedUser = newUser;
                 Password = string.Empty;
                 StatusMessage = "User created successfully.";
-                return;
+                return true;
             }
 
             var updated = _userService.UpdateUser(SelectedUser.Id, Username, SelectedRoleId, IsActive, string.IsNullOrWhiteSpace(Password) ? null : Password);
@@ -150,10 +165,12 @@ public sealed class UserManagementViewModel : ObservableObject
             OnPropertyChanged(nameof(Users));
             Password = string.Empty;
             StatusMessage = "User updated successfully.";
+            return true;
         }
         catch (Exception ex)
         {
             StatusMessage = ex.Message;
+            return false;
         }
     }
 
@@ -193,6 +210,11 @@ public sealed class UserManagementViewModel : ObservableObject
 
     private void Back()
     {
+        if (!TrySavePendingChanges())
+        {
+            return;
+        }
+
         _backAction();
     }
 }

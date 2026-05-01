@@ -1,5 +1,6 @@
 ﻿using EAD_Smester_Project.Services;
 using EAD_Smester_Project.ViewModels;
+using System.ComponentModel;
 using System.Windows;
 
 namespace EAD_Smester_Project
@@ -15,6 +16,14 @@ namespace EAD_Smester_Project
         private void Button_Click(object sender, RoutedEventArgs e)
         {
 
+        }
+
+        private void Window_Closing(object? sender, CancelEventArgs e)
+        {
+            if (DataContext is MainViewModel viewModel && !viewModel.TryPersistCurrentChanges())
+            {
+                e.Cancel = true;
+            }
         }
     }
 }
