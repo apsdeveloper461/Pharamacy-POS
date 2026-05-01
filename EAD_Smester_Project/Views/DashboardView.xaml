@@ -5,75 +5,70 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid Margin="16">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <DockPanel Grid.Row="0" Margin="0,0,0,16">
-            <TextBlock Text="{Binding WelcomeText}"
-                       FontSize="20"
-                       FontWeight="SemiBold"
-                       VerticalAlignment="Center"
-                       DockPanel.Dock="Left" />
+        <Border Grid.Row="0" Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="16" Padding="20" Margin="0,0,0,20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                <Button Content="Products"
-                        Width="100"
-                        Height="32"
-                        Margin="0,0,8,0"
-                        Command="{Binding OpenProductsCommand}" />
-                <Button Content="Billing"
-                        Width="100"
-                        Height="32"
-                        Margin="0,0,8,0"
-                        Command="{Binding OpenBillingCommand}" />
-                <Button Content="Orders"
-                        Width="100"
-                        Height="32"
-                        Margin="0,0,8,0"
-                        Command="{Binding OpenOrderHistoryCommand}" />
-                <Button Content="Reports"
-                        Width="100"
-                        Height="32"
-                        Margin="0,0,8,0"
-                        Command="{Binding OpenReportsCommand}" />
-                <Button Content="Logout"
-                        Width="100"
-                        Height="32"
-                        Command="{Binding LogoutCommand}" />
-            </StackPanel>
-        </DockPanel>
-
-        <WrapPanel Grid.Row="1">
-            <Border Width="220" Height="120" Margin="0,0,12,12" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="8" Padding="12">
                 <StackPanel>
-                    <TextBlock Text="Products" FontSize="16" FontWeight="SemiBold" />
-                    <TextBlock Text="Manage product inventory and details." Foreground="#6B7280" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding WelcomeText}" FontSize="24" FontWeight="SemiBold" />
+                    <TextBlock Text="Choose an area to continue your work." Foreground="#6B7280" Margin="0,6,0,0" />
                 </StackPanel>
-            </Border>
 
-            <Border Width="220" Height="120" Margin="0,0,12,12" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="8" Padding="12">
-                <StackPanel>
-                    <TextBlock Text="Billing" FontSize="16" FontWeight="SemiBold" />
-                    <TextBlock Text="Process sales and create orders." Foreground="#6B7280" TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
+                <Border Grid.Column="1" Background="#EEF2FF" CornerRadius="12" Padding="12,6" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Role:" Foreground="#4338CA" FontSize="12" />
+                        <TextBlock Text="{Binding RoleName}" Foreground="#4338CA" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <WrapPanel>
+                <Border Width="260" Height="160" Margin="0,0,16,16" Background="White" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="14" Padding="16"
+                        Visibility="{Binding CanAccessProducts, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel>
+                        <TextBlock Text="Products" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="Manage inventory, pricing, and product details." Foreground="#6B7280" Margin="0,6,0,12" TextWrapping="Wrap" />
+                        <Button Content="Open Products" Height="32" Command="{Binding OpenProductsCommand}" />
+                    </StackPanel>
+                </Border>
 
-            <Border Width="220" Height="120" Margin="0,0,12,12" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="8" Padding="12">
-                <StackPanel>
-                    <TextBlock Text="Orders" FontSize="16" FontWeight="SemiBold" />
-                    <TextBlock Text="View order history and generate PDFs." Foreground="#6B7280" TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
+                <Border Width="260" Height="160" Margin="0,0,16,16" Background="White" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="14" Padding="16"
+                        Visibility="{Binding CanAccessBilling, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel>
+                        <TextBlock Text="Billing" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="Create invoices, apply discounts, and checkout quickly." Foreground="#6B7280" Margin="0,6,0,12" TextWrapping="Wrap" />
+                        <Button Content="Open Billing" Height="32" Command="{Binding OpenBillingCommand}" />
+                    </StackPanel>
+                </Border>
 
-            <Border Width="220" Height="120" Margin="0,0,12,12" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="8" Padding="12">
-                <StackPanel>
-                    <TextBlock Text="Reports" FontSize="16" FontWeight="SemiBold" />
-                    <TextBlock Text="View sales analytics and inventory reports." Foreground="#6B7280" TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
-        </WrapPanel>
+                <Border Width="260" Height="160" Margin="0,0,16,16" Background="White" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="14" Padding="16"
+                        Visibility="{Binding CanAccessOrders, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel>
+                        <TextBlock Text="Orders" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="Track recent orders, receipts, and history." Foreground="#6B7280" Margin="0,6,0,12" TextWrapping="Wrap" />
+                        <Button Content="Open Orders" Height="32" Command="{Binding OpenOrderHistoryCommand}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Width="260" Height="160" Margin="0,0,16,16" Background="White" BorderThickness="1" BorderBrush="#E5E7EB" CornerRadius="14" Padding="16"
+                        Visibility="{Binding CanAccessReports, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel>
+                        <TextBlock Text="Reports" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="Review sales performance and stock trends." Foreground="#6B7280" Margin="0,6,0,12" TextWrapping="Wrap" />
+                        <Button Content="Open Reports" Height="32" Command="{Binding OpenReportsCommand}" />
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+        </ScrollViewer>
     </Grid>
 </UserControl>

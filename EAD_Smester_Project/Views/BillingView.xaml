@@ -5,25 +5,27 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="1000">
-    <Grid Margin="16">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <DockPanel Grid.Row="0" Margin="0,0,0,12">
-            <TextBlock Text="Billing"
-                       FontSize="22"
-                       FontWeight="SemiBold"
-                       VerticalAlignment="Center"
-                       DockPanel.Dock="Left" />
-
-            <Button Content="Back"
-                    Width="100"
-                    Height="32"
-                    Command="{Binding BackCommand}"
-                    DockPanel.Dock="Right" />
-        </DockPanel>
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Billing Workspace" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock Text="Process sales and manage checkout details." Foreground="#6B7280" FontSize="12" />
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Content="Back to Dashboard"
+                    Height="34"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Command="{Binding BackCommand}" />
+        </Grid>
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
@@ -32,7 +34,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8" Padding="12">
+            <Border Grid.Column="0" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -40,18 +42,18 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="Product Search" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,10" />
+                    <TextBlock Grid.Row="0" Text="Product Search" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,12" />
 
                     <DockPanel Grid.Row="1" Margin="0,0,0,10">
                         <TextBox Width="420"
-                                 Height="32"
+                                 Height="36"
                                  Margin="0,0,8,0"
                                  Text="{Binding SearchTerm, UpdateSourceTrigger=PropertyChanged}"
                                  VerticalContentAlignment="Center"
                                  DockPanel.Dock="Left" />
                         <Button Content="Search"
-                                Width="80"
-                                Height="32"
+                                Width="90"
+                                Height="36"
                                 Command="{Binding SearchCommand}"
                                 DockPanel.Dock="Left" />
                     </DockPanel>
@@ -72,7 +74,7 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Column="2" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8" Padding="12">
+            <Border Grid.Column="2" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -82,18 +84,19 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="Shopping Cart" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,8" />
+                    <TextBlock Grid.Row="0" Text="Shopping Cart" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,12" />
 
-                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
                         <TextBlock Text="Quantity:" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <TextBox Width="60" Text="{Binding SelectedQuantity, UpdateSourceTrigger=PropertyChanged}" />
-                        <Button Content="Add" Width="70" Margin="8,0,0,0" Command="{Binding AddToCartCommand}" />
+                        <TextBox Width="70" Text="{Binding SelectedQuantity, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Content="Add" Width="80" Margin="8,0,0,0" Command="{Binding AddToCartCommand}" />
                     </StackPanel>
 
                     <Button Grid.Row="2"
                             Content="Remove Selected"
-                            Height="32"
-                            Margin="0,0,0,8"
+                            Height="34"
+                            Margin="0,0,0,12"
+                            Style="{StaticResource SecondaryButtonStyle}"
                             Command="{Binding RemoveFromCartCommand}" />
 
                     <DataGrid Grid.Row="3"
@@ -102,8 +105,8 @@
                               AutoGenerateColumns="False"
                               IsReadOnly="False"
                               CanUserAddRows="False"
-                              SelectionMode="Single"
-                              Margin="0,0,0,12">
+                               SelectionMode="Single"
+                               Margin="0,0,0,16">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Product" Binding="{Binding Product.Name}" Width="*" IsReadOnly="True" />
                             <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="50" />
@@ -138,7 +141,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Discount:" Grid.Column="0" />
                                 <TextBox Text="{Binding DiscountAmount, UpdateSourceTrigger=PropertyChanged}" 
-                                         Grid.Column="1" Width="100" TextAlignment="Right" />
+                                         Grid.Column="1" Width="110" TextAlignment="Right" />
                             </Grid>
 
                             <Border BorderBrush="#6B7280" BorderThickness="0,1,0,0" Padding="0,8,0,8">
@@ -153,7 +156,7 @@
                             </Border>
 
                             <Button Content="Checkout"
-                                    Height="40"
+                                    Height="44"
                                     Margin="0,12,0,0"
                                     FontSize="14"
                                     FontWeight="SemiBold"

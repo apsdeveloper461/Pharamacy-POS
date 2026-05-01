@@ -1,6 +1,7 @@
 using EAD_Smester_Project.Core;
 using EAD_Smester_Project.Models;
 using EAD_Smester_Project.Services;
+using System.Windows.Input;
 
 namespace EAD_Smester_Project.ViewModels;
 
@@ -12,8 +13,31 @@ public sealed class MainViewModel : ObservableObject
     private readonly IPdfService _pdfService;
     private readonly IOrderHistoryService _orderHistoryService;
     private readonly IReportService _reportService;
+    private readonly RelayCommand _navigateDashboardCommand;
+    private readonly RelayCommand _navigateProductsCommand;
+    private readonly RelayCommand _navigateBillingCommand;
+    private readonly RelayCommand _navigateOrdersCommand;
+    private readonly RelayCommand _navigateReportsCommand;
+    private readonly RelayCommand _logoutCommand;
     private ObservableObject _currentViewModel;
     private User? _loggedInUser;
+    private bool _isSidebarExpanded = true;
+    private string _currentPageKey = PageKeys.Login;
+    private string _currentPageTitle = "Sign In";
+
+    private const string AdminRole = "Admin";
+    private const string CashierRole = "Cashier";
+    private const string ManagerRole = "Manager";
+
+    private static class PageKeys
+    {
+        public const string Login = "Login";
+        public const string Dashboard = "Dashboard";
+        public const string Products = "Products";
+        public const string Billing = "Billing";
+        public const string Orders = "Orders";
+        public const string Reports = "Reports";
+    }
 
     public MainViewModel(IAuthService authService, IProductService productService, IOrderService orderService, IPdfService pdfService, IOrderHistoryService orderHistoryService, IReportService reportService)
     {
@@ -23,6 +47,12 @@ public sealed class MainViewModel : ObservableObject
         _pdfService = pdfService;
         _orderHistoryService = orderHistoryService;
         _reportService = reportService;
+        _navigateDashboardCommand = new RelayCommand(OpenDashboard, () => IsAuthenticated);
+        _navigateProductsCommand = new RelayCommand(OpenProducts, () => IsAuthenticated && CanAccessProducts);
+        _navigateBillingCommand = new RelayCommand(OpenBilling, () => IsAuthenticated && CanAccessBilling);
+        _navigateOrdersCommand = new RelayCommand(OpenOrderHistory, () => IsAuthenticated && CanAccessOrders);
+        _navigateReportsCommand = new RelayCommand(OpenReports, () => IsAuthenticated && CanAccessReports);
+        _logoutCommand = new RelayCommand(OnLogout, () => IsAuthenticated);
         _currentViewModel = CreateLoginViewModel();
     }
 
@@ -32,6 +62,78 @@ public sealed class MainViewModel : ObservableObject
         private set => SetProperty(ref _currentViewModel, value);
     }
 
+    public bool IsSidebarExpanded
+    {
+        get => _isSidebarExpanded;
+        set
+        {
+            if (SetProperty(ref _isSidebarExpanded, value))
+            {
+                OnPropertyChanged(nameof(SidebarWidth));
+            }
+        }
+    }
+
+    public double SidebarWidth => IsAuthenticated ? (IsSidebarExpanded ? 220 : 64) : 0;
+
+    public bool IsAuthenticated => _loggedInUser is not null;
+
+    public string CurrentUserName => _loggedInUser?.Username ?? string.Empty;
+
+    public string CurrentUserRole => _loggedInUser?.Role?.Name ?? string.Empty;
+
+    public string CurrentPageKey
+    {
+        get => _currentPageKey;
+        private set
+        {
+            if (SetProperty(ref _currentPageKey, value))
+            {
+                OnPropertyChanged(nameof(IsDashboardActive));
+                OnPropertyChanged(nameof(IsProductsActive));
+                OnPropertyChanged(nameof(IsBillingActive));
+                OnPropertyChanged(nameof(IsOrdersActive));
+                OnPropertyChanged(nameof(IsReportsActive));
+            }
+        }
+    }
+
+    public string CurrentPageTitle
+    {
+        get => _currentPageTitle;
+        private set => SetProperty(ref _currentPageTitle, value);
+    }
+
+    public bool CanAccessProducts => IsInRole(AdminRole) || IsInRole(ManagerRole);
+
+    public bool CanAccessBilling => IsInRole(AdminRole) || IsInRole(CashierRole);
+
+    public bool CanAccessOrders => IsInRole(AdminRole) || IsInRole(CashierRole) || IsInRole(ManagerRole);
+
+    public bool CanAccessReports => IsInRole(AdminRole) || IsInRole(ManagerRole);
+
+    public bool IsDashboardActive => CurrentPageKey == PageKeys.Dashboard;
+
+    public bool IsProductsActive => CurrentPageKey == PageKeys.Products;
+
+    public bool IsBillingActive => CurrentPageKey == PageKeys.Billing;
+
+    public bool IsOrdersActive => CurrentPageKey == PageKeys.Orders;
+
+    public bool IsReportsActive => CurrentPageKey == PageKeys.Reports;
+
+    public ICommand NavigateDashboardCommand => _navigateDashboardCommand;
+
+    public ICommand NavigateProductsCommand => _navigateProductsCommand;
+
+    public ICommand NavigateBillingCommand => _navigateBillingCommand;
+
+    public ICommand NavigateOrdersCommand => _navigateOrdersCommand;
+
+    public ICommand NavigateReportsCommand => _navigateReportsCommand;
+
+    public ICommand LogoutCommand => _logoutCommand;
+
     private LoginViewModel CreateLoginViewModel()
     {
         return new LoginViewModel(_authService, OnLoginSuccess);
@@ -39,13 +141,23 @@ public sealed class MainViewModel : ObservableObject
 
     private void OnLoginSuccess(User user)
     {
-        _loggedInUser = user;
-        CurrentViewModel = new DashboardViewModel(user, OpenProducts, OpenBilling, OpenOrderHistory, OpenReports, OnLogout);
+        SetLoggedInUser(user);
+        OpenDashboard();
+    }
+
+    private void OpenDashboard()
+    {
+        if (_loggedInUser is null)
+        {
+            return;
+        }
+
+        SetCurrentView(new DashboardViewModel(_loggedInUser, OpenProducts, OpenBilling, OpenOrderHistory, OpenReports, OnLogout), PageKeys.Dashboard, "Dashboard");
     }
 
     private void OpenProducts()
     {
-        CurrentViewModel = new ProductManagementViewModel(_productService, BackToDashboard);
+        SetCurrentView(new ProductManagementViewModel(_productService, BackToDashboard), PageKeys.Products, "Products");
     }
 
     private void OpenBilling()
@@ -55,17 +167,17 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
 
-        CurrentViewModel = new BillingViewModel(_loggedInUser, _productService, _orderService, BackToDashboard);
+        SetCurrentView(new BillingViewModel(_loggedInUser, _productService, _orderService, BackToDashboard), PageKeys.Billing, "Billing");
     }
 
     private void OpenOrderHistory()
     {
-        CurrentViewModel = new OrderHistoryViewModel(_orderHistoryService, _pdfService, ViewOrderDetails, BackToDashboard);
+        SetCurrentView(new OrderHistoryViewModel(_orderHistoryService, _pdfService, ViewOrderDetails, BackToDashboard), PageKeys.Orders, "Order History");
     }
 
     private void ViewOrderDetails(Order order)
     {
-        CurrentViewModel = new OrderDetailsViewModel(order, _pdfService, BackToOrderHistory);
+        SetCurrentView(new OrderDetailsViewModel(order, _pdfService, BackToOrderHistory), PageKeys.Orders, "Order Details");
     }
 
     private void BackToOrderHistory()
@@ -75,23 +187,54 @@ public sealed class MainViewModel : ObservableObject
 
     private void OpenReports()
     {
-        CurrentViewModel = new ReportsViewModel(_reportService, BackToDashboard);
+        SetCurrentView(new ReportsViewModel(_reportService, BackToDashboard), PageKeys.Reports, "Reports & Analytics");
     }
 
     private void BackToDashboard()
     {
         if (_loggedInUser is null)
         {
-            CurrentViewModel = CreateLoginViewModel();
+            SetCurrentView(CreateLoginViewModel(), PageKeys.Login, "Sign In");
             return;
         }
 
-        CurrentViewModel = new DashboardViewModel(_loggedInUser, OpenProducts, OpenBilling, OpenOrderHistory, OpenReports, OnLogout);
+        OpenDashboard();
     }
 
     private void OnLogout()
     {
-        _loggedInUser = null;
-        CurrentViewModel = CreateLoginViewModel();
+        SetLoggedInUser(null);
+        SetCurrentView(CreateLoginViewModel(), PageKeys.Login, "Sign In");
+    }
+
+    private void SetCurrentView(ObservableObject viewModel, string pageKey, string pageTitle)
+    {
+        CurrentViewModel = viewModel;
+        CurrentPageKey = pageKey;
+        CurrentPageTitle = pageTitle;
+    }
+
+    private void SetLoggedInUser(User? user)
+    {
+        _loggedInUser = user;
+        OnPropertyChanged(nameof(IsAuthenticated));
+        OnPropertyChanged(nameof(CurrentUserName));
+        OnPropertyChanged(nameof(CurrentUserRole));
+        OnPropertyChanged(nameof(CanAccessProducts));
+        OnPropertyChanged(nameof(CanAccessBilling));
+        OnPropertyChanged(nameof(CanAccessOrders));
+        OnPropertyChanged(nameof(CanAccessReports));
+        OnPropertyChanged(nameof(SidebarWidth));
+        _navigateDashboardCommand.RaiseCanExecuteChanged();
+        _navigateProductsCommand.RaiseCanExecuteChanged();
+        _navigateBillingCommand.RaiseCanExecuteChanged();
+        _navigateOrdersCommand.RaiseCanExecuteChanged();
+        _navigateReportsCommand.RaiseCanExecuteChanged();
+        _logoutCommand.RaiseCanExecuteChanged();
+    }
+
+    private bool IsInRole(string roleName)
+    {
+        return string.Equals(_loggedInUser?.Role?.Name, roleName, StringComparison.OrdinalIgnoreCase);
     }
 }

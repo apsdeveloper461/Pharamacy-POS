@@ -5,7 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid Background="#F5F7FB">
+    <Grid Background="{StaticResource AppBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
@@ -13,30 +13,31 @@
         </Grid.RowDefinitions>
 
         <Border Grid.Row="1"
-                Width="360"
-                Padding="24"
+                Width="380"
+                Padding="32"
                 Background="White"
-                CornerRadius="8"
+                CornerRadius="16"
                 HorizontalAlignment="Center"
                 BorderBrush="#E5E7EB"
                 BorderThickness="1">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="18" ShadowDepth="2" Color="#1F2937" Opacity="0.12" />
+            </Border.Effect>
             <StackPanel>
+                <TextBlock Text="Welcome back" FontSize="14" Foreground="#6B7280" />
                 <TextBlock Text="Pharmacy POS"
-                           FontSize="24"
+                           FontSize="26"
                            FontWeight="SemiBold"
-                           Margin="0,0,0,6" />
-                <TextBlock Text="Sign in to continue"
-                           Foreground="#6B7280"
-                           Margin="0,0,0,18" />
+                           Margin="0,4,0,18" />
 
-                <TextBlock Text="Username" Margin="0,0,0,4" />
+                <TextBlock Text="Username" Margin="0,0,0,6" />
                 <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
-                         Height="32"
-                         Margin="0,0,0,12" />
+                         Height="40"
+                         Margin="0,0,0,16" />
 
-                <TextBlock Text="Password" Margin="0,0,0,4" />
-                <PasswordBox Height="32"
-                             Margin="0,0,0,12"
+                <TextBlock Text="Password" Margin="0,0,0,6" />
+                <PasswordBox Height="40"
+                             Margin="0,0,0,16"
                              PasswordChanged="PasswordBox_OnPasswordChanged" />
 
                 <TextBlock Text="{Binding ErrorMessage}"
@@ -45,7 +46,7 @@
                            TextWrapping="Wrap" />
 
                 <Button Content="Login"
-                        Height="36"
+                        Height="42"
                         Command="{Binding LoginCommand}" />
             </StackPanel>
         </Border>

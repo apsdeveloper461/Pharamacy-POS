@@ -5,56 +5,58 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="1000">
-    <Grid Margin="16">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <DockPanel Grid.Row="0" Margin="0,0,0,12">
-            <TextBlock Text="Reports and Analytics"
-                       FontSize="22"
-                       FontWeight="SemiBold"
-                       VerticalAlignment="Center"
-                       DockPanel.Dock="Left" />
-
-            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Reports &amp; Analytics" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock Text="Track sales performance and inventory health." Foreground="#6B7280" FontSize="12" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
                 <Button Content="Refresh"
-                        Width="100"
-                        Height="32"
+                        Height="34"
                         Margin="0,0,8,0"
+                        Style="{StaticResource SecondaryButtonStyle}"
                         Command="{Binding RefreshCommand}" />
-                <Button Content="Back"
-                        Width="100"
-                        Height="32"
+                <Button Content="Back to Dashboard"
+                        Height="34"
+                        Style="{StaticResource SecondaryButtonStyle}"
                         Command="{Binding BackCommand}" />
             </StackPanel>
-        </DockPanel>
+        </Grid>
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
-            <Border BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,12,0" Width="220">
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,16">
+            <Border BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,12,0" Width="220">
                 <StackPanel>
                     <TextBlock Text="Total Revenue" FontSize="12" Foreground="#6B7280" Margin="0,0,0,4" />
                     <TextBlock Text="{Binding TotalRevenue, StringFormat=C}" FontSize="20" FontWeight="SemiBold" />
                 </StackPanel>
             </Border>
 
-            <Border BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,12,0" Width="220">
+            <Border BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,12,0" Width="220">
                 <StackPanel>
                     <TextBlock Text="Total Orders" FontSize="12" Foreground="#6B7280" Margin="0,0,0,4" />
                     <TextBlock Text="{Binding TotalOrders}" FontSize="20" FontWeight="SemiBold" />
                 </StackPanel>
             </Border>
 
-            <Border BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,12,0" Width="220">
+            <Border BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,12,0" Width="220">
                 <StackPanel>
                     <TextBlock Text="Total Tax" FontSize="12" Foreground="#6B7280" Margin="0,0,0,4" />
                     <TextBlock Text="{Binding TotalTax, StringFormat=C}" FontSize="20" FontWeight="SemiBold" />
                 </StackPanel>
             </Border>
 
-            <Border BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8" Padding="12" Width="220">
+            <Border BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16" Width="220">
                 <StackPanel>
                     <TextBlock Text="Low Stock Items" FontSize="12" Foreground="#6B7280" Margin="0,0,0,4" />
                     <TextBlock Text="{Binding LowStockProducts.Count}" FontSize="20" FontWeight="SemiBold" />
@@ -103,7 +105,7 @@
                 </TabItem>
             </TabControl>
 
-            <Border Grid.Column="2" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8" Padding="12">
+            <Border Grid.Column="2" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />

@@ -12,6 +12,10 @@ public sealed class DashboardViewModel : ObservableObject
     private readonly Action _openReportsAction;
     private readonly Action _logoutAction;
 
+    private const string AdminRole = "Admin";
+    private const string CashierRole = "Cashier";
+    private const string ManagerRole = "Manager";
+
     public DashboardViewModel(User user, Action openProductsAction, Action openBillingAction, Action openOrderHistoryAction, Action openReportsAction, Action logoutAction)
     {
         CurrentUser = user;
@@ -21,16 +25,26 @@ public sealed class DashboardViewModel : ObservableObject
         _openReportsAction = openReportsAction;
         _logoutAction = logoutAction;
 
-        OpenProductsCommand = new RelayCommand(OpenProducts);
-        OpenBillingCommand = new RelayCommand(OpenBilling);
-        OpenOrderHistoryCommand = new RelayCommand(OpenOrderHistory);
-        OpenReportsCommand = new RelayCommand(OpenReports);
+        OpenProductsCommand = new RelayCommand(OpenProducts, () => CanAccessProducts);
+        OpenBillingCommand = new RelayCommand(OpenBilling, () => CanAccessBilling);
+        OpenOrderHistoryCommand = new RelayCommand(OpenOrderHistory, () => CanAccessOrders);
+        OpenReportsCommand = new RelayCommand(OpenReports, () => CanAccessReports);
         LogoutCommand = new RelayCommand(Logout);
     }
 
     public User CurrentUser { get; }
 
-    public string WelcomeText => $"Welcome, {CurrentUser.Username} ({CurrentUser.Role?.Name ?? "No Role"})";
+    public string WelcomeText => $"Welcome, {CurrentUser.Username}";
+
+    public string RoleName => CurrentUser.Role?.Name ?? "No Role";
+
+    public bool CanAccessProducts => IsInRole(AdminRole) || IsInRole(ManagerRole);
+
+    public bool CanAccessBilling => IsInRole(AdminRole) || IsInRole(CashierRole);
+
+    public bool CanAccessOrders => IsInRole(AdminRole) || IsInRole(CashierRole) || IsInRole(ManagerRole);
+
+    public bool CanAccessReports => IsInRole(AdminRole) || IsInRole(ManagerRole);
 
     public ICommand OpenProductsCommand { get; }
     public ICommand OpenBillingCommand { get; }
@@ -61,5 +75,10 @@ public sealed class DashboardViewModel : ObservableObject
     private void Logout()
     {
         _logoutAction();
+    }
+
+    private bool IsInRole(string roleName)
+    {
+        return string.Equals(CurrentUser.Role?.Name, roleName, StringComparison.OrdinalIgnoreCase);
     }
 }

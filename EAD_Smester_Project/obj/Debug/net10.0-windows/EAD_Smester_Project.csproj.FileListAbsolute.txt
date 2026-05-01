@@ -77,3 +77,7 @@ C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\bin\Debug\ne
 C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\bin\Debug\net10.0-windows\QRCoder.dll
 C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\obj\Debug\net10.0-windows\Views\ReportsView.baml
 C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\obj\Debug\net10.0-windows\Views\ReportsView.g.cs
+C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\obj\Debug\net10.0-windows\Views\BulkImportView.baml
+C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\obj\Debug\net10.0-windows\Views\UserManagementView.baml
+C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\obj\Debug\net10.0-windows\Views\BulkImportView.g.cs
+C:\Users\mehbo\source\repos\EAD_Smester_Project\EAD_Smester_Project\obj\Debug\net10.0-windows\Views\UserManagementView.g.cs
