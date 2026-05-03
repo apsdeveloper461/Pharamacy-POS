@@ -7,10 +7,10 @@
 
 | Property | Detail |
 |---|---|
-| **App Type** | WPF Desktop Application (.NET 8) |
+| **App Type** | WPF Desktop Application (.NET 10) |
 | **Architecture** | MVVM (CommunityToolkit.Mvvm) |
 | **Database** | SQLite via Entity Framework Core |
-| **Roles** | Admin · Cashier · Customer |
+| **Roles** | Admin · Cashier · Manager |
 | **Shop Type** | Pharmacy |
 | **Novelty 1** | QR Code per Product (auto-generated) |
 | **Novelty 2** | CSV Bulk Upload with Preview & Validation |
@@ -57,9 +57,11 @@ PharmaCare/
 │   ├── Cashier/
 │   │   ├── POSViewModel.cs
 │   │   └── BillingViewModel.cs
-│   └── Customer/
-│       ├── BrowseViewModel.cs
-│       └── OrderHistoryViewModel.cs
+│   └── Manager/
+│       ├── DashboardViewModel.cs
+│       ├── InventoryViewModel.cs
+│       ├── OrdersViewModel.cs
+│       └── ReportsViewModel.cs
 ├── Views/
 │   ├── Auth/LoginView.xaml
 │   ├── Shell/
@@ -74,9 +76,11 @@ PharmaCare/
 │   ├── Cashier/
 │   │   ├── POSView.xaml
 │   │   └── BillingView.xaml
-│   └── Customer/
-│       ├── BrowseView.xaml
-│       └── OrderHistoryView.xaml
+│   └── Manager/
+│       ├── DashboardView.xaml
+│       ├── InventoryView.xaml
+│       ├── OrdersView.xaml
+│       └── ReportsView.xaml
 ├── Helpers/
 │   ├── ValidationHelper.cs      ← All validation (DRY)
 │   ├── NotificationService.cs   ← All toast/messages (DRY)
@@ -588,7 +592,7 @@ public class StockHistory
 
 ## 🔐 Roles & Permissions Matrix
 
-| Feature | Admin | Cashier | Customer |
+| Feature | Admin | Cashier | Manager |
 |---|:---:|:---:|:---:|
 | Login / Logout | ✅ | ✅ | ✅ |
 | Browse Products | ✅ | ✅ | ✅ |
@@ -597,12 +601,14 @@ public class StockHistory
 | Place Order | ❌ | ✅ | ✅ |
 | Generate Bill PDF | ❌ | ✅ | ✅ |
 | View Own Orders | ❌ | ✅ | ✅ |
-| View All Orders | ✅ | ❌ | ❌ |
+| View All Orders | ✅ | ❌ | ✅ |
 | Product CRUD | ✅ | ❌ | ❌ |
 | CSV Bulk Import | ✅ | ❌ | ❌ |
 | Manage Users | ✅ | ❌ | ❌ |
-| Sales Reports | ✅ | ❌ | ❌ |
-| Low Stock Alerts | ✅ | ✅ | ❌ |
+| Sales Reports | ✅ | ❌ | ✅ |
+| Low Stock Alerts | ✅ | ✅ | ✅ |
+| Inventory Management | ✅ | ❌ | ✅ |
+| Reorder Management | ✅ | ❌ | ✅ |
 
 ---
 
@@ -630,7 +636,7 @@ public class StockHistory
 ---
 
 ### PHASE 2 — Shell UI (Sidebar + TopBar)
-**Goal:** Main window with sidebar navigation working, role-based menu items.
+**Goal:** Main window with sidebar navigation working, role-based menu items (Admin/Cashier/Manager).
 
 - [ ] Create `MainShell.xaml` using Grid (2 columns: sidebar + content)
 - [ ] Create `SidebarControl.xaml` using StackPanel for nav items
@@ -638,23 +644,26 @@ public class StockHistory
 - [ ] Create `TopBar` using DockPanel (logo left, user right, title center)
 - [ ] Create `SessionManager.cs` static class
 - [ ] Implement role-based Visibility bindings on sidebar items
+  - Admin: sees Dashboard, Products, CSV Import, Reports, Users
+  - Cashier: sees Products, Orders, Low Stock Alerts
+  - Manager: sees Dashboard, Inventory, Orders, Reports
 - [ ] Set up ContentControl for dynamic page loading (navigate between views)
 - [ ] Create `MainShellViewModel.cs` with NavCommand
 
 **Layout used:** Grid (shell), StackPanel (sidebar items), DockPanel (topbar)
-**Deliverable:** Shell renders with sidebar. Clicking nav items switches content area.
+**Deliverable:** Shell renders with sidebar. Clicking nav items switches content area. Menus change by role.
 
 ---
 
 ### PHASE 3 — Authentication
-**Goal:** Login works, wrong credentials show error, session set, routed by role.
+**Goal:** Login works, wrong credentials show error, session set, routed by role (Admin/Cashier/Manager).
 
 - [ ] Create `LoginView.xaml` — centered card with Grid form layout
 - [ ] Create `LoginViewModel.cs` with Email, Password, LoginCommand
 - [ ] Implement `ValidationHelper.IsEmpty()`, `IsValidEmail()`
 - [ ] Show inline error TextBlocks under each field using `ValidationError` style
 - [ ] Implement `AuthService.Login(email, password)` using BCrypt verify
-- [ ] On success: set `SessionManager.CurrentUser`, navigate to correct dashboard
+- [ ] On success: set `SessionManager.CurrentUser`, navigate to correct dashboard based on role
 - [ ] Implement Logout: clear session, navigate back to LoginView
 - [ ] Disable Login button when fields are empty (CanExecute)
 
@@ -664,7 +673,7 @@ public class StockHistory
 - Wrong credentials: "Invalid email or password"
 - Inactive account: "Your account has been deactivated"
 
-**Deliverable:** Login/logout fully working with validation.
+**Deliverable:** Login/logout fully working with validation and role-based routing.
 
 ---
 
@@ -783,38 +792,47 @@ Panadol 500mg,Painkiller,150,200,2026-08-01,GSK,BAR001
 
 ---
 
-### PHASE 8 — Customer View
-**Goal:** Customer browses products, places orders, views history.
+### PHASE 8 — Manager Dashboard & Inventory
+**Goal:** Manager can view all orders, manage inventory, reorder products, and view reports.
 
-- [ ] Create `BrowseView.xaml`:
-  - Top: search bar + category filter (ComboBox)
-  - Main: ScrollViewer > WrapPanel of product cards
-  - Each card: image, name, price, stock badge, Add to Cart button
-- [ ] Reuse cart + checkout logic from Cashier (via shared OrderService)
-- [ ] Create `OrderHistoryView.xaml`:
-  - DataGrid of own orders
-  - Download Bill PDF button per row
-  - Order detail expand/collapse
+- [ ] Create `DashboardView.xaml` (Manager-specific dashboard):
+  - Top: Overview cards (Today's Sales, Total Orders, Low Stock, Pending Orders)
+  - Chart: Sales trend graph (last 7 days)
+  - Recent orders table (DataGrid, last 20)
+- [ ] Create `InventoryView.xaml`:
+  - Current stock levels DataGrid with sort/filter
+  - Low stock threshold alerts (items below 20)
+  - Stock adjustment form (add/deduct stock manually)
+  - Reorder suggestions based on sales velocity
+- [ ] Create `OrdersView.xaml`:
+  - Filter by date range, status (Pending/Completed/Cancelled)
+  - View all customer orders (not just own)
+  - Order detail expansion
+  - Cancel order capability
+- [ ] Create `ReportsView.xaml` (Manager):
+  - Weekly/Monthly sales summary
+  - Top selling products
+  - Revenue trends
+  - Export to PDF
 
-**Deliverable:** Customer can self-serve, place orders, view history.
+**Deliverable:** Manager dashboard with full inventory and order oversight.
 
 ---
 
-### PHASE 9 — Admin Dashboard & Reports
-**Goal:** Admin sees summary stats, charts, low-stock alerts.
+### PHASE 9 — Admin Dashboard & System Management
+**Goal:** Admin sees system overview, manages users, monitors performance, exports data.
 
-- [ ] Create `DashboardView.xaml`:
-  - UniformGrid (4 cols): Today's Sales, Orders Today, Total Products, Low Stock count cards
-  - Recent orders table (DataGrid, last 10)
-  - Low stock alerts panel (StackPanel, products with stock < 10)
-- [ ] Create `ReportsView.xaml`:
-  - Date range filter (DatePicker from/to)
-  - Sales summary: total revenue, orders, avg order value
-  - Best-selling products DataGrid
-  - Low/Out of stock DataGrid
-  - Export to PDF button
+- [ ] Create `DashboardView.xaml` (Admin-specific):
+  - UniformGrid (4 cols): Total Users, Total Products, Total Revenue, System Health
+  - User activity log
+  - Database statistics
+  - System alerts
+- [ ] Enhanced user management with role assignment
+- [ ] System configuration panel (settings)
+- [ ] Audit logs viewer
+- [ ] Data export functionality (JSON/CSV of all entities)
 
-**Deliverable:** Admin dashboard with live stats and exportable reports.
+**Deliverable:** Complete admin system dashboard.
 
 ---
 

@@ -6,6 +6,11 @@ namespace PharmaCare.Data;
 
 /// <summary>
 /// Seeds the database with initial users and products for testing and demo purposes.
+/// Creates:
+/// - 1 Admin user
+/// - 1 Cashier user
+/// - 1 Manager user
+/// - 10 sample pharmacy products
 /// Called on application startup if database is empty.
 /// </summary>
 public static class DataSeeder
@@ -39,17 +44,17 @@ public static class DataSeeder
                 CreatedAt = DateTime.Now
             };
 
-            var customer = new User
+            var manager = new User
             {
-                FullName = "Customer User",
-                Email = "customer@pharmacare.com",
-                PasswordHash = PasswordHasher.HashPassword("customer123"),
-                Role = "Customer",
+                FullName = "Manager User",
+                Email = "manager@pharmacare.com",
+                PasswordHash = PasswordHasher.HashPassword("manager123"),
+                Role = "Manager",
                 IsActive = true,
                 CreatedAt = DateTime.Now
             };
 
-            await context.Users.AddRangeAsync(admin, cashier, customer);
+            await context.Users.AddRangeAsync(admin, cashier, manager);
             await context.SaveChangesAsync();
 
             // Create seed products

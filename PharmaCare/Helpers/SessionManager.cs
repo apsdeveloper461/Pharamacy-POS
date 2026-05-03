@@ -5,6 +5,11 @@ namespace PharmaCare.Helpers;
 /// <summary>
 /// Centralized session management for the currently logged-in user.
 /// Stores role, permissions, and user context globally across the app.
+/// 
+/// Supported roles:
+/// - Admin: Full system access
+/// - Cashier: POS and order placement
+/// - Manager: Inventory and order management
 /// </summary>
 public static class SessionManager
 {
@@ -25,7 +30,7 @@ public static class SessionManager
     public static int CurrentUserId => _currentUser?.Id ?? throw new InvalidOperationException("No user logged in");
 
     /// <summary>
-    /// Gets the current user's role (Admin, Cashier, Customer).
+    /// Gets the current user's role (Admin, Cashier, Manager).
     /// </summary>
     public static string CurrentRole => _currentUser?.Role ?? "Guest";
 
@@ -45,9 +50,19 @@ public static class SessionManager
     public static bool IsCashier => CurrentRole == "Cashier";
 
     /// <summary>
-    /// Checks if current user has Customer role.
+    /// Checks if current user has Manager role.
     /// </summary>
-    public static bool IsCustomer => CurrentRole == "Customer";
+    public static bool IsManager => CurrentRole == "Manager";
+
+    /// <summary>
+    /// Checks if user is Admin or Manager (can view all orders).
+    /// </summary>
+    public static bool CanViewAllOrders => IsAdmin || IsManager;
+
+    /// <summary>
+    /// Checks if user is Admin or Cashier (can place orders).
+    /// </summary>
+    public static bool CanPlaceOrders => IsAdmin || IsCashier || IsManager;
 
     /// <summary>
     /// Clears the current session (logout).
