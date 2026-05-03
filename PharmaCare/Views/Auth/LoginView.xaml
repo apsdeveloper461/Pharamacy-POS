@@ -5,13 +5,13 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="PharmaCare - Login"
-        Height="500"
-        Width="450"
+        Height="700"
+        Width="500"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BackgroundBrush}"
         FontFamily="{StaticResource AppFont}"
-        WindowStyle="None"
         AllowsTransparency="True"
+        WindowStyle="None"
         ResizeMode="NoResize">
 
     <Grid>
@@ -20,57 +20,86 @@
                 CornerRadius="15"
                 Margin="20">
             <Border.Effect>
-                <DropShadowEffect ShadowDepth="4" BlurRadius="12" Opacity="0.2" Color="#000000"/>
+                <DropShadowEffect ShadowDepth="4"
+                        BlurRadius="12"
+                        Opacity="0.2"
+                        Color="#000000"/>
             </Border.Effect>
-            <StackPanel Orientation="Vertical" Margin="40" VerticalAlignment="Center">
+            <StackPanel Orientation="Vertical"
+                    Margin="40"
+                    VerticalAlignment="Center">
 
                 <!-- Logo and Title -->
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,30">
-                    <TextBlock Text="💊" FontSize="40" Margin="0,0,12,0"/>
-                    <StackPanel Orientation="Vertical" VerticalAlignment="Center">
-                        <TextBlock Text="PharmaCare" FontSize="28" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
-                        <TextBlock Text="Pharmacy Management System" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+                <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,30">
+                    <TextBlock Text="💊"
+                            FontSize="40"
+                            Margin="0,0,12,0"/>
+                    <StackPanel Orientation="Vertical"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="PharmaCare"
+                                FontSize="28"
+                                FontWeight="Bold"
+                                Foreground="{StaticResource PrimaryBrush}"/>
+                        <TextBlock Text="Pharmacy Management System"
+                                FontSize="12"
+                                Foreground="{StaticResource TextMutedBrush}"/>
                     </StackPanel>
                 </StackPanel>
 
                 <!-- Divider -->
-                <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,0,0,24"/>
+                <Border Height="1"
+                        Background="{StaticResource BorderBrush}"
+                        Margin="0,0,0,24"/>
 
                 <!-- Login Form Title -->
-                <TextBlock Text="Login to Your Account" Style="{StaticResource PageHeading}" Margin="0,0,0,24"/>
+                <TextBlock Text="Login to Your Account"
+                        Style="{StaticResource PageHeading}"
+                        Margin="0,0,0,24"/>
 
                 <!-- Email Field -->
-                <TextBlock Text="Email Address" Style="{StaticResource FormLabel}"/>
+                <TextBlock Text="Email Address"
+                        Style="{StaticResource FormLabel}"/>
                 <TextBox Text="{Binding Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                          Style="{StaticResource InputField}"
                          Padding="12,10"
                          Margin="0,0,0,8"
                          FontSize="{StaticResource FontSizeBase}"/>
-                <TextBlock Text="{Binding EmailError}" 
+                <TextBlock Text="{Binding EmailError}"
                            Style="{StaticResource ValidationError}"
                            Visibility="{Binding HasEmailError, Converter={StaticResource BooleanToVisibilityConverter}}"
                            Margin="0,0,0,12"/>
 
                 <!-- Password Field -->
-                <TextBlock Text="Password" Style="{StaticResource FormLabel}"/>
+                <TextBlock Text="Password"
+                        Style="{StaticResource FormLabel}"/>
                 <PasswordBox x:Name="PasswordBox"
-                            Style="{StaticResource PasswordBoxField}"
-                            Padding="12,10"
-                            Margin="0,0,0,8"
-                            FontSize="{StaticResource FontSizeBase}"/>
-                <TextBlock Text="{Binding PasswordError}" 
+                             Style="{StaticResource PasswordBoxField}"
+                             Padding="12,10"
+                             Margin="0,0,0,8"
+                             FontSize="{StaticResource FontSizeBase}"/>
+                <TextBlock Text="{Binding PasswordError}"
                            Style="{StaticResource ValidationError}"
                            Visibility="{Binding HasPasswordError, Converter={StaticResource BooleanToVisibilityConverter}}"
                            Margin="0,0,0,12"/>
 
                 <!-- General Error Message -->
-                <Border Background="#FEE2E2" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,16"
+                <Border Background="#FEE2E2"
+                        BorderBrush="{StaticResource DangerBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="12"
+                        Margin="0,0,0,16"
                         Visibility="{Binding HasLoginError, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <TextBlock Text="{Binding LoginError}" Foreground="{StaticResource DangerBrush}" FontSize="{StaticResource FontSizeSm}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding LoginError}"
+                            Foreground="{StaticResource DangerBrush}"
+                            FontSize="{StaticResource FontSizeSm}"
+                            TextWrapping="Wrap"/>
                 </Border>
 
                 <!-- Login Button -->
-                <Button Content="Login" 
+                <Button Content="Login"
                         Style="{StaticResource PrimaryButton}"
                         Command="{Binding LoginCommand}"
                         Padding="0,12"
@@ -79,14 +108,26 @@
                         IsEnabled="{Binding CanLogin}"/>
 
                 <!-- Info Text -->
-                <TextBlock Text="Demo Credentials:" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" FontSize="{StaticResource FontSizeSm}" Margin="0,16,0,8"/>
-                <TextBlock FontSize="{StaticResource FontSizeSm}" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,4">
+                <TextBlock Text="Demo Credentials:"
+                        FontWeight="Bold"
+                        Foreground="{StaticResource TextMutedBrush}"
+                        FontSize="{StaticResource FontSizeSm}"
+                        Margin="0,16,0,8"/>
+                <TextBlock FontSize="{StaticResource FontSizeSm}"
+                        Foreground="{StaticResource TextMutedBrush}"
+                        TextWrapping="Wrap"
+                        Margin="0,0,0,4">
                     <TextBlock.Text>Admin: admin@pharmacare.com / admin123</TextBlock.Text>
                 </TextBlock>
-                <TextBlock FontSize="{StaticResource FontSizeSm}" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,4">
+                <TextBlock FontSize="{StaticResource FontSizeSm}"
+                        Foreground="{StaticResource TextMutedBrush}"
+                        TextWrapping="Wrap"
+                        Margin="0,0,0,4">
                     <TextBlock.Text>Cashier: cashier@pharmacare.com / cashier123</TextBlock.Text>
                 </TextBlock>
-                <TextBlock FontSize="{StaticResource FontSizeSm}" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap">
+                <TextBlock FontSize="{StaticResource FontSizeSm}"
+                        Foreground="{StaticResource TextMutedBrush}"
+                        TextWrapping="Wrap">
                     <TextBlock.Text>Manager: manager@pharmacare.com / manager123</TextBlock.Text>
                 </TextBlock>
 
