@@ -22,6 +22,14 @@ public sealed class BulkImportService(AppDbContextFactory dbContextFactory) : IB
 
         using var dbContext = dbContextFactory.CreateDbContext();
         var importedCount = 0;
+        var csvBarcodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        var existingBarcodes = dbContext.Products
+            .Select(p => p.Barcode)
+            .AsEnumerable()
+            .Select(barcode => NormalizeBarcode(barcode))
+            .Where(code => !string.IsNullOrWhiteSpace(code))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         for (int i = 1; i < lines.Length; i++)
         {
@@ -41,6 +49,7 @@ public sealed class BulkImportService(AppDbContextFactory dbContextFactory) : IB
             var name = columns[0].Trim();
             var category = columns[1].Trim();
             var barcode = columns[2].Trim();
+            var normalizedBarcode = NormalizeBarcode(barcode);
 
             if (string.IsNullOrWhiteSpace(name))
             {
@@ -55,6 +64,16 @@ public sealed class BulkImportService(AppDbContextFactory dbContextFactory) : IB
             if (string.IsNullOrWhiteSpace(barcode))
             {
                 throw new InvalidOperationException($"Row {rowNumber}: barcode is required.");
+            }
+
+            if (!csvBarcodes.Add(normalizedBarcode))
+            {
+                throw new InvalidOperationException($"Row {rowNumber}: duplicate barcode found in CSV file.");
+            }
+
+            if (existingBarcodes.Contains(normalizedBarcode))
+            {
+                throw new InvalidOperationException($"Row {rowNumber}: barcode already exists in database. Bulk upload cannot update existing products.");
             }
 
             if (!decimal.TryParse(columns[3].Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var unitPrice))
@@ -93,37 +112,26 @@ public sealed class BulkImportService(AppDbContextFactory dbContextFactory) : IB
                 expiryDate = parsedDate;
             }
 
-            var existingProduct = dbContext.Products.FirstOrDefault(p => p.Barcode == barcode);
-            if (existingProduct is not null)
+            var newProduct = new Product
             {
-                existingProduct.Name = name;
-                existingProduct.Category = category;
-                existingProduct.UnitPrice = unitPrice;
-                existingProduct.StockQuantity += stockQuantity;
-                if (expiryDate.HasValue)
-                {
-                    existingProduct.ExpiryDate = expiryDate;
-                }
-                dbContext.Products.Update(existingProduct);
-            }
-            else
-            {
-                var newProduct = new Product
-                {
-                    Name = name,
-                    Category = category,
-                    Barcode = barcode,
-                    UnitPrice = unitPrice,
-                    StockQuantity = stockQuantity,
-                    ExpiryDate = expiryDate
-                };
-                dbContext.Products.Add(newProduct);
-            }
+                Name = name,
+                Category = category,
+                Barcode = barcode,
+                UnitPrice = unitPrice,
+                StockQuantity = stockQuantity,
+                ExpiryDate = expiryDate
+            };
+            dbContext.Products.Add(newProduct);
 
             importedCount++;
         }
 
         dbContext.SaveChanges();
         return importedCount;
+    }
+
+    private static string NormalizeBarcode(string? barcode)
+    {
+        return (barcode ?? string.Empty).Trim().ToUpperInvariant();
     }
 }

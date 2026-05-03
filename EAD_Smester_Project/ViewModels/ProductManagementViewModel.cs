@@ -346,6 +346,11 @@ public sealed class ProductManagementViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            if (ex.Message.Contains("Barcode already exists", StringComparison.OrdinalIgnoreCase))
+            {
+                BarcodeError = "Barcode already exists.";
+            }
+
             SetBackendError(ex.Message);
             IsStatusError = true;
             StatusMessage = ex.Message;
@@ -536,6 +541,20 @@ public sealed class ProductManagementViewModel : ObservableObject
             BarcodeError = "Barcode is required.";
             isValid = false;
         }
+        else
+        {
+            var normalizedBarcode = NormalizeBarcode(Barcode);
+            var selectedProductId = SelectedProduct?.Id;
+            var duplicateBarcodeExists = _productService
+                .GetProducts()
+                .Any(p => NormalizeBarcode(p.Barcode) == normalizedBarcode && p.Id != selectedProductId);
+
+            if (duplicateBarcodeExists)
+            {
+                BarcodeError = "Barcode already exists.";
+                isValid = false;
+            }
+        }
 
         if (UnitPrice < 0)
         {
@@ -576,5 +595,10 @@ public sealed class ProductManagementViewModel : ObservableObject
     private void ClearBackendError()
     {
         BackendErrorMessage = string.Empty;
+    }
+
+    private static string NormalizeBarcode(string? barcode)
+    {
+        return (barcode ?? string.Empty).Trim().ToUpperInvariant();
     }
 }

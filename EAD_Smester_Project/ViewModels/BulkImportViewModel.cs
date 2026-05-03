@@ -7,6 +7,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Windows.Input;
 
 namespace EAD_Smester_Project.ViewModels;
@@ -126,6 +127,8 @@ public sealed class BulkImportViewModel : ObservableObject
                 PreviewRows.Add(row);
             }
 
+            ValidateDuplicateBarcodes();
+
             StatusMessage = PreviewRows.Count == 0
                 ? "No product rows were found in the CSV file."
                 : $"Preview loaded. {PreviewRows.Count} row(s) ready for review.";
@@ -144,6 +147,8 @@ public sealed class BulkImportViewModel : ObservableObject
             return;
         }
 
+        ValidateDuplicateBarcodes();
+
         var importedThisRun = 0;
         var erroredRows = 0;
         var rowsToRemove = new List<BulkImportPreviewRowViewModel>();
@@ -159,7 +164,7 @@ public sealed class BulkImportViewModel : ObservableObject
 
             try
             {
-                UpsertProduct(product);
+                AddProductOnly(product);
                 row.MarkImported();
                 rowsToRemove.Add(row);
                 importedThisRun++;
@@ -184,19 +189,9 @@ public sealed class BulkImportViewModel : ObservableObject
         (AddValidCommand as RelayCommand)?.RaiseCanExecuteChanged();
     }
 
-    private void UpsertProduct(Product product)
+    private void AddProductOnly(Product product)
     {
-        var existingProduct = _productService.GetProducts()
-            .FirstOrDefault(p => p.Barcode == product.Barcode);
-
-        if (existingProduct is null)
-        {
-            _productService.AddProduct(product);
-            return;
-        }
-
-        product.Id = existingProduct.Id;
-        _productService.UpdateProduct(product);
+        _productService.AddProduct(product);
     }
 
     private void RemoveRowFromPreview(BulkImportPreviewRowViewModel row)
@@ -208,7 +203,82 @@ public sealed class BulkImportViewModel : ObservableObject
 
     private void PreviewRows_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        if (e.OldItems is not null)
+        {
+            foreach (BulkImportPreviewRowViewModel row in e.OldItems)
+            {
+                row.PropertyChanged -= OnPreviewRowPropertyChanged;
+            }
+        }
+
+        if (e.NewItems is not null)
+        {
+            foreach (BulkImportPreviewRowViewModel row in e.NewItems)
+            {
+                row.PropertyChanged += OnPreviewRowPropertyChanged;
+            }
+        }
+
         (AddValidCommand as RelayCommand)?.RaiseCanExecuteChanged();
+        ValidateDuplicateBarcodes();
+    }
+
+    private void OnPreviewRowPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(BulkImportPreviewRowViewModel.StatusMessage) ||
+            e.PropertyName == nameof(BulkImportPreviewRowViewModel.IsImported))
+        {
+            return;
+        }
+
+        ValidateDuplicateBarcodes();
+    }
+
+    private void ValidateDuplicateBarcodes()
+    {
+        if (PreviewRows.Count == 0)
+        {
+            return;
+        }
+
+        var existingBarcodes = _productService.GetProducts()
+            .Select(p => NormalizeBarcode(p.Barcode))
+            .Where(code => !string.IsNullOrWhiteSpace(code))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var csvBarcodeCounts = PreviewRows
+            .Where(r => !r.IsImported)
+            .Select(r => NormalizeBarcode(r.Barcode))
+            .Where(code => !string.IsNullOrWhiteSpace(code))
+            .GroupBy(code => code, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
+
+        foreach (var row in PreviewRows.Where(r => !r.IsImported))
+        {
+            row.Validate();
+            if (!row.IsValid)
+            {
+                continue;
+            }
+
+            var normalizedBarcode = NormalizeBarcode(row.Barcode);
+
+            if (csvBarcodeCounts.TryGetValue(normalizedBarcode, out var count) && count > 1)
+            {
+                row.StatusMessage = "Duplicate barcode in CSV file. Keep only one row per barcode.";
+                continue;
+            }
+
+            if (existingBarcodes.Contains(normalizedBarcode))
+            {
+                row.StatusMessage = "Barcode already exists in database. Bulk upload cannot update existing products.";
+            }
+        }
+    }
+
+    private static string NormalizeBarcode(string? barcode)
+    {
+        return (barcode ?? string.Empty).Trim().ToUpperInvariant();
     }
 
     private void DownloadTemplate()
