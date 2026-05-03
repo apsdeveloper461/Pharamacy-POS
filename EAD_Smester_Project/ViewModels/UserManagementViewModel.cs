@@ -30,7 +30,7 @@ public sealed class UserManagementViewModel : ObservableObject
         BackCommand = new RelayCommand(Back);
         SaveCommand = new RelayCommand(Save);
         DeleteCommand = new RelayCommand(Delete, () => SelectedUser is not null);
-        NewCommand = new RelayCommand(ClearForm);
+        NewCommand = new RelayCommand(() => ClearForm());
 
         LoadData();
     }
@@ -52,6 +52,8 @@ public sealed class UserManagementViewModel : ObservableObject
                     IsActive = value.IsActive;
                     Password = string.Empty;
                 }
+
+                OnPropertyChanged(nameof(SaveButtonText));
 
                 (DeleteCommand as RelayCommand)?.RaiseCanExecuteChanged();
             }
@@ -98,6 +100,8 @@ public sealed class UserManagementViewModel : ObservableObject
     public ICommand SaveCommand { get; }
     public ICommand DeleteCommand { get; }
     public ICommand NewCommand { get; }
+
+    public string SaveButtonText => SelectedUser is null ? "Add User" : "Update User";
 
     public bool TrySavePendingChanges()
     {
@@ -187,9 +191,9 @@ public sealed class UserManagementViewModel : ObservableObject
                 _userService.AddUser(Username, Password, SelectedRoleId);
                 // Reload users from database
                 LoadData();
+                ClearForm(clearStatus: true);
                 StatusMessage = "User created successfully.";
                 IsStatusError = false;
-                ClearForm();
                 return true;
             }
             else
@@ -198,9 +202,9 @@ public sealed class UserManagementViewModel : ObservableObject
                 _userService.UpdateUser(SelectedUser.Id, Username, SelectedRoleId, IsActive, string.IsNullOrWhiteSpace(Password) ? null : Password);
                 // Reload users from database to refresh the grid
                 LoadData();
+                ClearForm(clearStatus: true);
                 StatusMessage = "User updated successfully.";
                 IsStatusError = false;
-                ClearForm();
                 return true;
             }
         }
@@ -234,19 +238,24 @@ public sealed class UserManagementViewModel : ObservableObject
         }
     }
 
-    private void ClearForm()
+    private void ClearForm(bool clearStatus = true)
     {
         SelectedUser = null;
         Username = string.Empty;
         Password = string.Empty;
         IsActive = true;
-        StatusMessage = string.Empty;
-        IsStatusError = false;
+        if (clearStatus)
+        {
+            StatusMessage = string.Empty;
+            IsStatusError = false;
+        }
 
         if (Roles.Count > 0)
         {
             SelectedRoleId = Roles[0].Id;
         }
+
+        OnPropertyChanged(nameof(SaveButtonText));
     }
 
     private void Back()
