@@ -18,6 +18,7 @@ public sealed class UserManagementViewModel : ObservableObject
     private bool _isActive = true;
     private string _statusMessage = string.Empty;
     private bool _isStatusError = false;
+    private string _backendErrorMessage = string.Empty;
 
     public UserManagementViewModel(IUserService userService, Action backAction)
     {
@@ -96,6 +97,20 @@ public sealed class UserManagementViewModel : ObservableObject
         private set => SetProperty(ref _isStatusError, value);
     }
 
+    public string BackendErrorMessage
+    {
+        get => _backendErrorMessage;
+        private set
+        {
+            if (SetProperty(ref _backendErrorMessage, value))
+            {
+                OnPropertyChanged(nameof(HasBackendError));
+            }
+        }
+    }
+
+    public bool HasBackendError => !string.IsNullOrWhiteSpace(BackendErrorMessage);
+
     public ICommand BackCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand DeleteCommand { get; }
@@ -140,6 +155,8 @@ public sealed class UserManagementViewModel : ObservableObject
 
     private bool SaveCore()
     {
+        ClearBackendError();
+
         if (string.IsNullOrWhiteSpace(Username))
         {
             StatusMessage = "Username is required.";
@@ -210,6 +227,7 @@ public sealed class UserManagementViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            SetBackendError(ex.Message);
             StatusMessage = ex.Message;
             IsStatusError = true;
             return false;
@@ -233,6 +251,7 @@ public sealed class UserManagementViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            SetBackendError(ex.Message);
             StatusMessage = ex.Message;
             IsStatusError = true;
         }
@@ -250,6 +269,8 @@ public sealed class UserManagementViewModel : ObservableObject
             IsStatusError = false;
         }
 
+        ClearBackendError();
+
         if (Roles.Count > 0)
         {
             SelectedRoleId = Roles[0].Id;
@@ -266,5 +287,15 @@ public sealed class UserManagementViewModel : ObservableObject
         }
 
         _backAction();
+    }
+
+    private void SetBackendError(string message)
+    {
+        BackendErrorMessage = message;
+    }
+
+    private void ClearBackendError()
+    {
+        BackendErrorMessage = string.Empty;
     }
 }

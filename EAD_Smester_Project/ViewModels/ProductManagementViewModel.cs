@@ -27,6 +27,14 @@ public sealed class ProductManagementViewModel : ObservableObject
     private int _stockQuantity;
     private DateTime? _expiryDate;
     private string _statusMessage = string.Empty;
+    private bool _isStatusError;
+    private string _backendErrorMessage = string.Empty;
+    private string _nameError = string.Empty;
+    private string _categoryError = string.Empty;
+    private string _barcodeError = string.Empty;
+    private string _unitPriceError = string.Empty;
+    private string _stockQuantityError = string.Empty;
+    private string _expiryDateError = string.Empty;
     private ImageSource? _qrCodeImage;
     private string _productShareText = string.Empty;
 
@@ -42,7 +50,7 @@ public sealed class ProductManagementViewModel : ObservableObject
         SearchCommand = new RelayCommand(Search);
         SaveCommand = new RelayCommand(Save);
         DeleteCommand = new RelayCommand(Delete, () => SelectedProduct is not null);
-        NewCommand = new RelayCommand(ClearForm);
+        NewCommand = new RelayCommand(() => ClearForm());
         BulkImportCommand = new RelayCommand(OpenBulkImport);
         CopyShareCommand = new RelayCommand(CopyShareText, () => !string.IsNullOrWhiteSpace(ProductShareText));
         SaveQrCodeCommand = new RelayCommand(SaveQrCodeImage, () => !string.IsNullOrWhiteSpace(ProductShareText));
@@ -72,6 +80,8 @@ public sealed class ProductManagementViewModel : ObservableObject
                 {
                     UpdateQrCodePreview();
                 }
+
+                OnPropertyChanged(nameof(SaveButtonText));
 
                 (DeleteCommand as RelayCommand)?.RaiseCanExecuteChanged();
                 (CopyShareCommand as RelayCommand)?.RaiseCanExecuteChanged();
@@ -183,6 +193,62 @@ public sealed class ProductManagementViewModel : ObservableObject
         private set => SetProperty(ref _statusMessage, value);
     }
 
+    public bool IsStatusError
+    {
+        get => _isStatusError;
+        private set => SetProperty(ref _isStatusError, value);
+    }
+
+    public string BackendErrorMessage
+    {
+        get => _backendErrorMessage;
+        private set
+        {
+            if (SetProperty(ref _backendErrorMessage, value))
+            {
+                OnPropertyChanged(nameof(HasBackendError));
+            }
+        }
+    }
+
+    public bool HasBackendError => !string.IsNullOrWhiteSpace(BackendErrorMessage);
+
+    public string NameError
+    {
+        get => _nameError;
+        private set => SetProperty(ref _nameError, value);
+    }
+
+    public string CategoryError
+    {
+        get => _categoryError;
+        private set => SetProperty(ref _categoryError, value);
+    }
+
+    public string BarcodeError
+    {
+        get => _barcodeError;
+        private set => SetProperty(ref _barcodeError, value);
+    }
+
+    public string UnitPriceError
+    {
+        get => _unitPriceError;
+        private set => SetProperty(ref _unitPriceError, value);
+    }
+
+    public string StockQuantityError
+    {
+        get => _stockQuantityError;
+        private set => SetProperty(ref _stockQuantityError, value);
+    }
+
+    public string ExpiryDateError
+    {
+        get => _expiryDateError;
+        private set => SetProperty(ref _expiryDateError, value);
+    }
+
     public ICommand BackCommand { get; }
     public ICommand SearchCommand { get; }
     public ICommand SaveCommand { get; }
@@ -191,6 +257,8 @@ public sealed class ProductManagementViewModel : ObservableObject
     public ICommand BulkImportCommand { get; }
     public ICommand CopyShareCommand { get; }
     public ICommand SaveQrCodeCommand { get; }
+
+    public string SaveButtonText => SelectedProduct is null ? "Add Product" : "Update Product";
 
     public bool TrySavePendingChanges()
     {
@@ -224,39 +292,11 @@ public sealed class ProductManagementViewModel : ObservableObject
 
     private bool SaveCore()
     {
-        if (string.IsNullOrWhiteSpace(Name))
+        if (!ValidateInputFields())
         {
-            StatusMessage = "Product name is required.";
-            return false;
-        }
-
-        if (string.IsNullOrWhiteSpace(Category))
-        {
-            StatusMessage = "Product category is required.";
-            return false;
-        }
-
-        if (string.IsNullOrWhiteSpace(Barcode))
-        {
-            StatusMessage = "Barcode is required.";
-            return false;
-        }
-
-        if (UnitPrice < 0)
-        {
-            StatusMessage = "Unit price cannot be negative.";
-            return false;
-        }
-
-        if (StockQuantity < 0)
-        {
-            StatusMessage = "Stock quantity cannot be negative.";
-            return false;
-        }
-
-        if (ExpiryDate.HasValue && ExpiryDate.Value.Date < DateTime.Today)
-        {
-            StatusMessage = "Expiry date cannot be in the past.";
+            IsStatusError = true;
+            ClearBackendError();
+            StatusMessage = "Please fix highlighted validation errors.";
             return false;
         }
 
@@ -278,24 +318,20 @@ public sealed class ProductManagementViewModel : ObservableObject
             if (SelectedProduct is null)
             {
                 savedProduct = _productService.AddProduct(payload);
-                Products.Add(savedProduct);
-                SelectedProduct = savedProduct;
+                LoadProducts(SearchTerm);
+                ClearForm(clearStatus: true);
+                StatusMessage = "Product added successfully.";
             }
             else
             {
-                var selected = SelectedProduct;
                 savedProduct = _productService.UpdateProduct(payload);
-                var selectedIndex = Products.IndexOf(selected);
-
-                if (selectedIndex >= 0)
-                {
-                    Products[selectedIndex] = savedProduct;
-                }
-
-                SelectedProduct = savedProduct;
+                LoadProducts(SearchTerm);
+                ClearForm(clearStatus: true);
+                StatusMessage = "Product updated successfully.";
             }
 
-            UpdateQrCodePreview();
+            IsStatusError = false;
+            ClearBackendError();
 
             try
             {
@@ -306,11 +342,12 @@ public sealed class ProductManagementViewModel : ObservableObject
                 // QR saving should not block product save.
             }
 
-            StatusMessage = SelectedProduct?.Id == 0 ? "Product saved successfully." : "Product saved successfully.";
             return true;
         }
         catch (Exception ex)
         {
+            SetBackendError(ex.Message);
+            IsStatusError = true;
             StatusMessage = ex.Message;
             return false;
         }
@@ -327,16 +364,20 @@ public sealed class ProductManagementViewModel : ObservableObject
         {
             _productService.DeleteProduct(SelectedProduct.Id);
             Products.Remove(SelectedProduct);
-            ClearForm();
+            ClearForm(clearStatus: true);
             StatusMessage = "Product deleted successfully.";
+            IsStatusError = false;
+            ClearBackendError();
         }
         catch (Exception ex)
         {
+            SetBackendError(ex.Message);
+            IsStatusError = true;
             StatusMessage = ex.Message;
         }
     }
 
-    private void ClearForm()
+    private void ClearForm(bool clearStatus = true)
     {
         SelectedProduct = null;
         Name = string.Empty;
@@ -347,7 +388,15 @@ public sealed class ProductManagementViewModel : ObservableObject
         ExpiryDate = null;
         QrCodeImage = null;
         ProductShareText = string.Empty;
-        StatusMessage = string.Empty;
+        ClearFieldErrors();
+        if (clearStatus)
+        {
+            StatusMessage = string.Empty;
+            IsStatusError = false;
+            ClearBackendError();
+        }
+
+        OnPropertyChanged(nameof(SaveButtonText));
     }
 
     private void Back()
@@ -378,6 +427,7 @@ public sealed class ProductManagementViewModel : ObservableObject
         }
 
         Clipboard.SetText(ProductShareText);
+        IsStatusError = false;
         StatusMessage = "Product details copied to clipboard.";
     }
 
@@ -459,7 +509,72 @@ public sealed class ProductManagementViewModel : ObservableObject
 
         if (userInitiated)
         {
+            IsStatusError = false;
             StatusMessage = $"QR code saved to {filePath}";
         }
+    }
+
+    private bool ValidateInputFields()
+    {
+        ClearFieldErrors();
+        var isValid = true;
+
+        if (string.IsNullOrWhiteSpace(Name))
+        {
+            NameError = "Product name is required.";
+            isValid = false;
+        }
+
+        if (string.IsNullOrWhiteSpace(Category))
+        {
+            CategoryError = "Category is required.";
+            isValid = false;
+        }
+
+        if (string.IsNullOrWhiteSpace(Barcode))
+        {
+            BarcodeError = "Barcode is required.";
+            isValid = false;
+        }
+
+        if (UnitPrice < 0)
+        {
+            UnitPriceError = "Unit price cannot be negative.";
+            isValid = false;
+        }
+
+        if (StockQuantity < 0)
+        {
+            StockQuantityError = "Stock quantity cannot be negative.";
+            isValid = false;
+        }
+
+        if (ExpiryDate.HasValue && ExpiryDate.Value.Date < DateTime.Today)
+        {
+            ExpiryDateError = "Expiry date cannot be in the past.";
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    private void ClearFieldErrors()
+    {
+        NameError = string.Empty;
+        CategoryError = string.Empty;
+        BarcodeError = string.Empty;
+        UnitPriceError = string.Empty;
+        StockQuantityError = string.Empty;
+        ExpiryDateError = string.Empty;
+    }
+
+    private void SetBackendError(string message)
+    {
+        BackendErrorMessage = message;
+    }
+
+    private void ClearBackendError()
+    {
+        BackendErrorMessage = string.Empty;
     }
 }

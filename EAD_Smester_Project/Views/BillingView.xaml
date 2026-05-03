@@ -5,6 +5,24 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="1000">
+    <UserControl.Resources>
+        <Style x:Key="ValidationErrorTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#DC2626"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="StatusMessageStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#166534"/>
+            <Setter Property="Margin" Value="0,8,0,0"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                    <Setter Property="Foreground" Value="#DC2626"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -92,6 +110,9 @@
                         <Button Content="Add" Width="80" Margin="8,0,0,0" Command="{Binding AddToCartCommand}" />
                     </StackPanel>
 
+                    <TextBlock Grid.Row="1" Text="{Binding SelectedProductError}" Style="{StaticResource ValidationErrorTextStyle}" Margin="0,34,0,0" />
+                    <TextBlock Grid.Row="1" Text="{Binding SelectedQuantityError}" Style="{StaticResource ValidationErrorTextStyle}" Margin="0,52,0,0" />
+
                     <Button Grid.Row="2"
                             Content="Remove Selected"
                             Height="34"
@@ -143,6 +164,7 @@
                                 <TextBox Text="{Binding DiscountAmount, UpdateSourceTrigger=PropertyChanged}" 
                                          Grid.Column="1" Width="110" TextAlignment="Right" />
                             </Grid>
+                            <TextBlock Text="{Binding DiscountError}" Style="{StaticResource ValidationErrorTextStyle}" Margin="0,-2,0,8" />
 
                             <Border BorderBrush="#6B7280" BorderThickness="0,1,0,0" Padding="0,8,0,8">
                                 <Grid>
@@ -155,6 +177,20 @@
                                 </Grid>
                             </Border>
 
+                            <Border BorderBrush="#DC2626" BorderThickness="1" Background="#FEF2F2" CornerRadius="6" Padding="10" Margin="0,8,0,0">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasBackendError}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding BackendErrorMessage}" Foreground="#B91C1C" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            </Border>
+
                             <Button Content="Checkout"
                                     Height="44"
                                     Margin="0,12,0,0"
@@ -162,10 +198,7 @@
                                     FontWeight="SemiBold"
                                     Command="{Binding CheckoutCommand}" />
 
-                            <TextBlock Text="{Binding StatusMessage}" 
-                                       Foreground="{StaticResource PrimaryDarkBrush}" 
-                                       Margin="0,8,0,0" 
-                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource StatusMessageStyle}" />
                         </StackPanel>
                     </Border>
                 </Grid>

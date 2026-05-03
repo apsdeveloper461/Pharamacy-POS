@@ -69,6 +69,20 @@
                         <Button Content="Delete" Width="80" Height="32" Command="{Binding DeleteCommand}" />
                     </WrapPanel>
 
+                    <Border BorderBrush="#DC2626" BorderThickness="1" Background="#FEF2F2" CornerRadius="6" Padding="10" Margin="0,10,0,0">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasBackendError}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding BackendErrorMessage}" Foreground="#B91C1C" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </Border>
+
                     <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource StatusMessageStyle}" />
                 </StackPanel>
             </Border>

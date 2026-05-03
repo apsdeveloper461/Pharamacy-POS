@@ -22,6 +22,11 @@ public sealed class BillingViewModel : ObservableObject
     private CartItemViewModel? _selectedCartItem;
     private decimal _discountAmount;
     private string _statusMessage = string.Empty;
+    private bool _isStatusError;
+    private string _backendErrorMessage = string.Empty;
+    private string _selectedProductError = string.Empty;
+    private string _selectedQuantityError = string.Empty;
+    private string _discountError = string.Empty;
 
     public BillingViewModel(User currentUser, IProductService productService, IOrderService orderService, Action backAction, Action<Order> viewOrderDetailsAction)
     {
@@ -108,6 +113,44 @@ public sealed class BillingViewModel : ObservableObject
         private set => SetProperty(ref _statusMessage, value);
     }
 
+    public bool IsStatusError
+    {
+        get => _isStatusError;
+        private set => SetProperty(ref _isStatusError, value);
+    }
+
+    public string BackendErrorMessage
+    {
+        get => _backendErrorMessage;
+        private set
+        {
+            if (SetProperty(ref _backendErrorMessage, value))
+            {
+                OnPropertyChanged(nameof(HasBackendError));
+            }
+        }
+    }
+
+    public bool HasBackendError => !string.IsNullOrWhiteSpace(BackendErrorMessage);
+
+    public string SelectedProductError
+    {
+        get => _selectedProductError;
+        private set => SetProperty(ref _selectedProductError, value);
+    }
+
+    public string SelectedQuantityError
+    {
+        get => _selectedQuantityError;
+        private set => SetProperty(ref _selectedQuantityError, value);
+    }
+
+    public string DiscountError
+    {
+        get => _discountError;
+        private set => SetProperty(ref _discountError, value);
+    }
+
     public decimal SubTotal => CartItems.Sum(item => item.LineTotal);
     public decimal Tax => SubTotal * 0.17m;
     public decimal Total => SubTotal + Tax - DiscountAmount;
@@ -138,14 +181,30 @@ public sealed class BillingViewModel : ObservableObject
 
     private void AddToCart()
     {
+        ClearFieldErrors();
+        ClearBackendError();
+
         if (SelectedProduct is null || SelectedQuantity <= 0)
         {
-            StatusMessage = "Select a product and quantity.";
+            if (SelectedProduct is null)
+            {
+                SelectedProductError = "Please select a product.";
+            }
+
+            if (SelectedQuantity <= 0)
+            {
+                SelectedQuantityError = "Quantity must be greater than 0.";
+            }
+
+            IsStatusError = true;
+            StatusMessage = "Please fix highlighted validation errors.";
             return;
         }
 
         if (SelectedQuantity > SelectedProduct.StockQuantity)
         {
+            SelectedQuantityError = $"Available stock is {SelectedProduct.StockQuantity}.";
+            IsStatusError = true;
             StatusMessage = $"Only {SelectedProduct.StockQuantity} units available.";
             return;
         }
@@ -158,6 +217,8 @@ public sealed class BillingViewModel : ObservableObject
 
             if (newQuantity > SelectedProduct.StockQuantity)
             {
+                SelectedQuantityError = $"Available stock is {SelectedProduct.StockQuantity}.";
+                IsStatusError = true;
                 StatusMessage = $"Cannot exceed available stock ({SelectedProduct.StockQuantity}).";
                 return;
             }
@@ -170,6 +231,7 @@ public sealed class BillingViewModel : ObservableObject
         }
 
         UpdateTotals();
+        IsStatusError = false;
         StatusMessage = $"Added {SelectedQuantity} x {SelectedProduct.Name}";
     }
 
@@ -183,25 +245,35 @@ public sealed class BillingViewModel : ObservableObject
         CartItems.Remove(SelectedCartItem);
         SelectedCartItem = null;
         UpdateTotals();
+        IsStatusError = false;
+        ClearBackendError();
         StatusMessage = "Item removed from cart.";
     }
 
     private void Checkout()
     {
+        ClearFieldErrors();
+        ClearBackendError();
+
         if (CartItems.Count == 0)
         {
+            IsStatusError = true;
             StatusMessage = "Cart is empty.";
             return;
         }
 
         if (DiscountAmount < 0)
         {
+            DiscountError = "Discount cannot be negative.";
+            IsStatusError = true;
             StatusMessage = "Discount cannot be negative.";
             return;
         }
 
         if (DiscountAmount > SubTotal)
         {
+            DiscountError = "Discount cannot exceed subtotal.";
+            IsStatusError = true;
             StatusMessage = "Discount cannot exceed subtotal.";
             return;
         }
@@ -218,6 +290,7 @@ public sealed class BillingViewModel : ObservableObject
 
             var order = _orderService.CreateOrder(_currentUser.Id, orderItems, DiscountAmount);
 
+            IsStatusError = false;
             StatusMessage = $"Order #{order.Id} created successfully. Total: {order.Total:C}";
 
             CartItems.Clear();
@@ -229,6 +302,8 @@ public sealed class BillingViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            SetBackendError(ex.Message);
+            IsStatusError = true;
             StatusMessage = ex.Message;
         }
     }
@@ -268,6 +343,8 @@ public sealed class BillingViewModel : ObservableObject
         else if (item.Quantity > item.Product.StockQuantity)
         {
             item.Quantity = item.Product.StockQuantity;
+            SelectedQuantityError = $"Available stock is {item.Product.StockQuantity}.";
+            IsStatusError = true;
             StatusMessage = $"Cannot exceed available stock ({item.Product.StockQuantity}).";
         }
 
@@ -285,5 +362,22 @@ public sealed class BillingViewModel : ObservableObject
     private void Back()
     {
         _backAction();
+    }
+
+    private void ClearFieldErrors()
+    {
+        SelectedProductError = string.Empty;
+        SelectedQuantityError = string.Empty;
+        DiscountError = string.Empty;
+    }
+
+    private void SetBackendError(string message)
+    {
+        BackendErrorMessage = message;
+    }
+
+    private void ClearBackendError()
+    {
+        BackendErrorMessage = string.Empty;
     }
 }

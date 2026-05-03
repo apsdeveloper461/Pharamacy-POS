@@ -11,6 +11,7 @@ public sealed class OrderDetailsViewModel : ObservableObject
 {
     private readonly IPdfService _pdfService;
     private readonly Action _backAction;
+    private string _backendErrorMessage = string.Empty;
 
     public OrderDetailsViewModel(Order order, IPdfService pdfService, Action backAction)
     {
@@ -30,10 +31,26 @@ public sealed class OrderDetailsViewModel : ObservableObject
     public ICommand GeneratePdfCommand { get; }
     public ICommand BackCommand { get; }
 
+    public string BackendErrorMessage
+    {
+        get => _backendErrorMessage;
+        private set
+        {
+            if (SetProperty(ref _backendErrorMessage, value))
+            {
+                OnPropertyChanged(nameof(HasBackendError));
+            }
+        }
+    }
+
+    public bool HasBackendError => !string.IsNullOrWhiteSpace(BackendErrorMessage);
+
     private void GeneratePdf()
     {
         try
         {
+            ClearBackendError();
+
             var documentsPath = System.IO.Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
                 "PharmacyPOS", "Invoices");
@@ -48,12 +65,17 @@ public sealed class OrderDetailsViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show($"Error generating PDF: {ex.Message}", "Error", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            BackendErrorMessage = ex.Message;
         }
     }
 
     private void Back()
     {
         _backAction();
+    }
+
+    private void ClearBackendError()
+    {
+        BackendErrorMessage = string.Empty;
     }
 }

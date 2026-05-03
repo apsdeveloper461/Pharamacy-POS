@@ -5,6 +5,24 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <Style x:Key="ValidationErrorTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#DC2626"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,2,0,8"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="StatusMessageStyle" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,10,0,0"/>
+            <Setter Property="Foreground" Value="#16A34A"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                    <Setter Property="Foreground" Value="#DC2626"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -37,26 +55,32 @@
                     <TextBlock Text="Product Form" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,10" />
 
                     <TextBlock Text="Name" />
-                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,10" />
+                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding NameError}" Style="{StaticResource ValidationErrorTextStyle}" />
 
                     <TextBlock Text="Category" />
-                    <TextBox Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,10" />
+                    <TextBox Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding CategoryError}" Style="{StaticResource ValidationErrorTextStyle}" />
 
                     <TextBlock Text="Barcode" />
-                    <TextBox Text="{Binding Barcode, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,10" />
+                    <TextBox Text="{Binding Barcode, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding BarcodeError}" Style="{StaticResource ValidationErrorTextStyle}" />
 
                     <TextBlock Text="Unit Price" />
-                    <TextBox Text="{Binding UnitPrice, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,10" />
+                    <TextBox Text="{Binding UnitPrice, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding UnitPriceError}" Style="{StaticResource ValidationErrorTextStyle}" />
 
                     <TextBlock Text="Stock Quantity" />
-                    <TextBox Text="{Binding StockQuantity, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,10" />
+                    <TextBox Text="{Binding StockQuantity, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding StockQuantityError}" Style="{StaticResource ValidationErrorTextStyle}" />
 
                     <TextBlock Text="Expiry Date" />
-                    <DatePicker SelectedDate="{Binding ExpiryDate}" Margin="0,4,0,10" />
+                    <DatePicker SelectedDate="{Binding ExpiryDate}" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding ExpiryDateError}" Style="{StaticResource ValidationErrorTextStyle}" />
 
                     <WrapPanel>
                         <Button Content="New" Width="80" Height="32" Margin="0,0,8,0" Command="{Binding NewCommand}" />
-                        <Button Content="Save" Width="80" Height="32" Margin="0,0,8,0" Command="{Binding SaveCommand}" />
+                        <Button Content="{Binding SaveButtonText}" Width="110" Height="32" Margin="0,0,8,0" Command="{Binding SaveCommand}" />
                         <Button Content="Delete" Width="80" Height="32" Margin="0,0,8,0" Command="{Binding DeleteCommand}" />
                         <Button Content="Bulk Import" Width="100" Margin="10" Height="32" Command="{Binding BulkImportCommand}" />
                     </WrapPanel>
@@ -73,7 +97,21 @@
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Text="{Binding StatusMessage}" Foreground="#1D4ED8" Margin="0,10,0,0" TextWrapping="Wrap" />
+                    <Border BorderBrush="#DC2626" BorderThickness="1" Background="#FEF2F2" CornerRadius="6" Padding="10" Margin="0,10,0,0">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasBackendError}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding BackendErrorMessage}" Foreground="#B91C1C" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </Border>
+
+                    <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource StatusMessageStyle}" />
                 </StackPanel>
             </Border>
 
