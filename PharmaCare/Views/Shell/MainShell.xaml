@@ -1,0 +1,58 @@
+<Window x:Class="PharmaCare.Views.Shell.MainShell"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:PharmaCare.Views.Shell"
+        mc:Ignorable="d"
+        Title="PharmaCare - Pharmacy Management System"
+        WindowState="Maximized"
+        Background="{StaticResource BackgroundBrush}"
+        FontFamily="{StaticResource AppFont}">
+
+    <!-- Main Grid: TopBar + Content Area -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="{StaticResource TopBarHeight}"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Bar -->
+        <Border Grid.Row="0" Background="{StaticResource TopBarBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+            <DockPanel LastChildFill="True" Margin="0">
+                <!-- Left: Logo and App Name -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
+                    <TextBlock Text="💊" FontSize="28" Margin="0,0,8,0"/>
+                    <TextBlock Text="PharmaCare" Style="{StaticResource LogoText}"/>
+                </StackPanel>
+
+                <!-- Right: User Info and Logout -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0" Spacing="8">
+                    <TextBlock Text="{Binding CurrentUserName}" Style="{StaticResource UserNameText}"/>
+                    <TextBlock Text="|" Foreground="{StaticResource TextMutedBrush}"/>
+                    <TextBlock Text="{Binding CurrentUserRole}" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                    <Button Content="Logout" Style="{StaticResource LogoutButton}" Command="{Binding LogoutCommand}"/>
+                </StackPanel>
+
+                <!-- Center: Page Title -->
+                <TextBlock Text="{Binding PageTitle}" Style="{StaticResource PageTitleText}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Content Area: Sidebar + Dynamic Content -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{StaticResource SidebarWidth}"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Sidebar Navigation -->
+            <local:SidebarControl Grid.Column="0" DataContext="{Binding}"/>
+
+            <!-- Dynamic Content Area -->
+            <Border Grid.Column="1" Background="{StaticResource BackgroundBrush}">
+                <ContentControl Content="{Binding CurrentView}" />
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
