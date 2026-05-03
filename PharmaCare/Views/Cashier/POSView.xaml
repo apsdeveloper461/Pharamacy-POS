@@ -212,7 +212,6 @@
                     <!-- Payment Method -->
                     <TextBlock Text="Payment Method" Style="{StaticResource FormLabel}"/>
                     <ComboBox SelectedItem="{Binding PaymentMethod}"
-                             Style="{StaticResource InputField}"
                              Height="36"
                              Margin="0,8,0,15">
                         <ComboBoxItem>Cash</ComboBoxItem>
