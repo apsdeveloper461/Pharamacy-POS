@@ -1,4 +1,5 @@
 using System.Windows;
+using PharmaCare.ViewModels;
 
 namespace PharmaCare.Views.Shell;
 
@@ -11,5 +12,7 @@ public partial class MainShell : Window
     public MainShell()
     {
         InitializeComponent();
+        // Set the DataContext to MainShellViewModel for data binding
+        DataContext = new MainShellViewModel();
     }
 }
