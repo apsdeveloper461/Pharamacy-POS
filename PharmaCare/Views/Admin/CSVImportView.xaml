@@ -1,0 +1,164 @@
+<UserControl x:Class="PharmaCare.Views.Admin.CSVImportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="1000">
+    <Grid Background="{StaticResource BackgroundBrush}">
+        <StackPanel Orientation="Vertical" Margin="20">
+            <!-- Header -->
+            <TextBlock Text="Bulk Product Import (CSV)" Style="{StaticResource PageHeading}"/>
+            <TextBlock Text="Import multiple products at once using a CSV file for faster inventory management" 
+                       Foreground="{StaticResource TextMutedBrush}" Margin="0,5,0,20" FontSize="14"/>
+
+            <!-- CSV Format Instructions -->
+            <Border Background="{StaticResource CardBrush}" CornerRadius="10" Padding="20" Margin="0,0,0,20">
+                <StackPanel Orientation="Vertical">
+                    <TextBlock Text="CSV Format" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Text="Required columns: Name, Category, Manufacturer, Barcode, Price, Stock, ExpiryDate" 
+                              Foreground="{StaticResource TextMutedBrush}" Margin="0,8,0,12"/>
+                    <TextBlock Text="Example:" Foreground="{StaticResource TextMutedBrush}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <TextBox Text="{Binding SampleCSVContent, Mode=OneWay}"
+                            Background="#F8F9FA"
+                            BorderThickness="1"
+                            BorderBrush="{StaticResource BorderBrush}"
+                            Padding="12"
+                            Height="100"
+                            TextWrapping="Wrap"
+                            IsReadOnly="True"
+                            FontSize="12"
+                            Margin="0,0,0,12"/>
+                    <Button Content="📥 Download CSV Template" Command="{Binding DownloadTemplateCommand}"
+                           Style="{StaticResource SecondaryButton}" Width="200"/>
+                </StackPanel>
+            </Border>
+
+            <!-- File Selection -->
+            <Border Background="{StaticResource CardBrush}" CornerRadius="10" Padding="20" Margin="0,0,0,20">
+                <StackPanel Orientation="Vertical">
+                    <TextBlock Text="Select File" Style="{StaticResource CardTitle}"/>
+                    
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox Grid.Column="0"
+                                Text="{Binding SelectedFilePath, Mode=OneWay}"
+                                Style="{StaticResource InputField}"
+                                Height="40"
+                                IsReadOnly="True"
+                                Foreground="{StaticResource TextMutedBrush}"/>
+
+                        <Button Grid.Column="1"
+                               Content="Browse..."
+                               Command="{Binding BrowseFileCommand}"
+                               Style="{StaticResource PrimaryButton}"
+                               Padding="20,10"
+                               Margin="10,0,0,0"
+                               Height="40"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Import Action -->
+            <Border Background="{StaticResource CardBrush}" CornerRadius="10" Padding="20" Margin="0,0,0,20">
+                <StackPanel Orientation="Vertical">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <Button Content="📤 Import Products" 
+                               Command="{Binding ImportCommand}"
+                               IsEnabled="{Binding IsImporting, Converter={StaticResource InvertBoolConverter}}"
+                               Style="{StaticResource PrimaryButton}"
+                               Padding="30,12"
+                               Margin="0,0,10,0"/>
+                        <Button Content="Reset" 
+                               Command="{Binding ResetFormCommand}"
+                               IsEnabled="{Binding IsImporting, Converter={StaticResource InvertBoolConverter}}"
+                               Style="{StaticResource SecondaryButton}"
+                               Padding="30,12"/>
+                    </StackPanel>
+
+                    <!-- Progress Bar -->
+                    <ProgressBar Value="{Binding ImportProgress}" 
+                                Height="8" 
+                                Foreground="{StaticResource PrimaryBrush}"
+                                Background="{StaticResource BorderBrush}"
+                                Visibility="{Binding IsImporting, Converter={StaticResource BoolToVisConverter}}"
+                                Margin="0,0,0,12"/>
+
+                    <!-- Status -->
+                    <TextBlock Text="{Binding ImportStatus}"
+                              Foreground="{StaticResource TextMutedBrush}"
+                              Visibility="{Binding ImportStatus, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}"
+                              Margin="0,0,0,12"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Results -->
+            <Border Background="{StaticResource CardBrush}" 
+                   CornerRadius="10" 
+                   Padding="20" 
+                   Visibility="{Binding ShowResults, Converter={StaticResource BooleanToVisibilityConverter}}"
+                   Margin="0,0,0,20">
+                <StackPanel Orientation="Vertical">
+                    <TextBlock Text="Import Results" Style="{StaticResource CardTitle}"/>
+                    
+                    <!-- Success & Error Counts -->
+                    <Grid Margin="0,12,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="#F0FDF4" CornerRadius="8" Padding="16" Margin="0,0,10,0">
+                            <StackPanel Orientation="Vertical">
+                                <TextBlock Text="Successfully Imported" Style="{StaticResource StatLabel}"/>
+                                <TextBlock Text="{Binding ImportedCount}" Style="{StaticResource StatValue}" 
+                                         Foreground="{StaticResource AccentBrush}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Background="#FEF2F2" CornerRadius="8" Padding="16">
+                            <StackPanel Orientation="Vertical">
+                                <TextBlock Text="Errors" Style="{StaticResource StatLabel}"/>
+                                <TextBlock Text="{Binding ErrorCount}" Style="{StaticResource StatValue}" 
+                                         Foreground="{StaticResource DangerBrush}"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Errors List -->
+                    <TextBlock Text="Error Details" Style="{StaticResource CardTitle}" 
+                              Visibility="{Binding ErrorCount, Converter={StaticResource IntGreaterThanZeroToVisibilityConverter}}"
+                              Margin="0,0,0,12"/>
+
+                    <ListBox ItemsSource="{Binding ImportErrors}"
+                            Background="#FFFBEA"
+                            BorderBrush="{StaticResource BorderBrush}"
+                            Padding="12"
+                            Height="150"
+                            Visibility="{Binding ErrorCount, Converter={StaticResource IntGreaterThanZeroToVisibilityConverter}}"
+                            Margin="0,0,0,12">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" 
+                                         TextWrapping="Wrap"
+                                         Foreground="{StaticResource TextPrimaryBrush}"
+                                         Margin="0,4"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Copy Errors Button -->
+                    <Button Content="📋 Copy Errors to Clipboard" 
+                           Command="{Binding CopyErrorsToClipboardCommand}"
+                           Style="{StaticResource SecondaryButton}"
+                           Width="200"
+                           Visibility="{Binding ErrorCount, Converter={StaticResource IntGreaterThanZeroToVisibilityConverter}}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>

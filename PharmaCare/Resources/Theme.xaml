@@ -5,6 +5,9 @@
 
     <!-- ══ CONVERTERS ══ -->
     <converters:StringNullOrEmptyToVisibilityConverter x:Key="StringNullOrEmptyToVisibilityConverter"/>
+    <converters:InvertBoolConverter x:Key="InvertBoolConverter"/>
+    <converters:BoolToVisConverter x:Key="BoolToVisConverter"/>
+    <converters:IntGreaterThanZeroToVisibilityConverter x:Key="IntGreaterThanZeroToVisibilityConverter"/>
 
     <!-- ══ COLORS ══ -->
     <Color x:Key="PrimaryColor">#2563EB</Color>
