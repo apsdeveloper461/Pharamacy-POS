@@ -94,7 +94,7 @@
                             <DataGridTextColumn Header="Stock" Binding="{Binding StockQuantityText, UpdateSourceTrigger=PropertyChanged}" Width="70" />
                             <DataGridTextColumn Header="Expiry Date" Binding="{Binding ExpiryDateText, UpdateSourceTrigger=PropertyChanged}" Width="100" />
                             <DataGridTextColumn Header="Status" Binding="{Binding StatusMessage}" IsReadOnly="True" Width="*" />
-                            <DataGridTemplateColumn Header="">
+                            <DataGridTemplateColumn Header="" Width="100">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Button MinWidth="100"  Content="Remove"

@@ -26,11 +26,11 @@
                         Height="34"
                         Margin="0,0,8,0"
                         Style="{StaticResource SecondaryButtonStyle}"
-                        Command="{Binding RefreshCommand}" />
+                        Command="{Binding RefreshCommand}" Width="75" />
                 <Button Content="Back to Dashboard"
                         Height="34"
                         Style="{StaticResource SecondaryButtonStyle}"
-                        Command="{Binding BackCommand}" />
+                        Command="{Binding BackCommand}" Width="131" />
             </StackPanel>
         </Grid>
 

@@ -2,8 +2,10 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Pharmacy POS"
-        Height="680"
-        Width="1100"
+        Height="1000"
+        MinHeight="1000"
+        MinWidth="1400"
+        Width="1400"
         WindowStartupLocation="CenterScreen"
         Closing="Window_Closing">
     <Window.Resources>

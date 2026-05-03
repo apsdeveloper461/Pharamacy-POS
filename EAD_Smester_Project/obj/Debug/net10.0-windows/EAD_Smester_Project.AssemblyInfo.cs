@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EAD_Smester_Project")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+12b369b656f0b2be45a5a017436a4532e11a87df")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4fe509d442fd3361fdca00e3f94524e016715770")]
 [assembly: System.Reflection.AssemblyProductAttribute("EAD_Smester_Project")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EAD_Smester_Project")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -38,11 +38,12 @@
                 <TextBlock Text="Billing Workspace" FontSize="18" FontWeight="SemiBold" />
                 <TextBlock Text="Process sales and manage checkout details." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
             </StackPanel>
-            <Button Grid.Column="1"
+            <Button
                     Content="Back to Dashboard"
                     Height="34"
+                    Padding="12,0"
                     Style="{StaticResource SecondaryButtonStyle}"
-                    Command="{Binding BackCommand}" />
+                    Command="{Binding BackCommand}" Margin="874,3,0,3" />
         </Grid>
 
         <Grid Grid.Row="1">
