@@ -331,10 +331,10 @@ public partial class ProductManagementViewModel : BaseViewModel
         FormPriceText = string.Empty;
         FormQuantityText = string.Empty;
         FormExpiryDate = DateTime.Now.AddYears(1);
-        ClearAllErrors();
+        ClearFormErrors();
     }
 
-    private void ClearAllErrors()
+    private void ClearFormErrors()
     {
         ClearErrors(nameof(FormName));
         ClearErrors(nameof(FormBarcode));

@@ -10,7 +10,7 @@ namespace PharmaCare.Repositories;
 /// </summary>
 public class ProductRepository : BaseRepository<Product>
 {
-    private readonly AppDbContext _context;
+    private readonly new AppDbContext _context;
 
     public ProductRepository(AppDbContext context) : base(context)
     {

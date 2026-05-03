@@ -7,9 +7,6 @@ using System.Diagnostics;
 using System;
 using System.IO;
 
-
-using QuestPDF.Infrastructure;
-
 namespace PharmaCare.Services;
 
 
@@ -85,19 +82,19 @@ public class PDFService
                         // Receipt Info
                         column.Item().Row(row =>
                         {
-                            row.RelativeColumn().Column(col =>
+                            row.RelativeItem().Column(col =>
                             {
                                 col.Item().Text("Receipt #:").Bold();
                                 col.Item().Text(order.Id.ToString());
                             });
 
-                            row.RelativeColumn().Column(col =>
+                            row.RelativeItem().Column(col =>
                             {
                                 col.Item().Text("Date:").Bold();
                                 col.Item().Text(order.CreatedAt.ToString("MMM dd, yyyy HH:mm"));
                             });
 
-                            row.RelativeColumn().Column(col =>
+                            row.RelativeItem().Column(col =>
                             {
                                 col.Item().Text("Status:").Bold();
                                 col.Item().Text(order.Status);
@@ -109,13 +106,13 @@ public class PDFService
                         // Customer & Cashier Info
                         column.Item().Row(row =>
                         {
-                            row.RelativeColumn().Column(col =>
+                            row.RelativeItem().Column(col =>
                             {
                                 col.Item().Text("Customer:").Bold();
                                 col.Item().Text(order.Customer?.FullName ?? "Walk-in");
                             });
 
-                            row.RelativeColumn().Column(col =>
+                            row.RelativeItem().Column(col =>
                             {
                                 col.Item().Text("Cashier:").Bold();
                                 col.Item().Text(order.Cashier?.FullName ?? "Unknown");
@@ -127,10 +124,10 @@ public class PDFService
                         // Items Table Header
                         column.Item().Row(row =>
                         {
-                            row.RelativeColumn(2).Text("Item").Bold();
-                            row.RelativeColumn(1).AlignRight().Text("Qty").Bold();
-                            row.RelativeColumn(2).AlignRight().Text("Unit Price").Bold();
-                            row.RelativeColumn(2).AlignRight().Text("Subtotal").Bold();
+                            row.RelativeItem(2).Text("Item").Bold();
+                            row.RelativeItem(1).AlignRight().Text("Qty").Bold();
+                            row.RelativeItem(2).AlignRight().Text("Unit Price").Bold();
+                            row.RelativeItem(2).AlignRight().Text("Subtotal").Bold();
                         });
 
                         column.Item().PaddingVertical(3).BorderBottom(1).BorderColor("#E2E8F0");
@@ -140,10 +137,10 @@ public class PDFService
                         {
                             column.Item().Row(row =>
                             {
-                                row.RelativeColumn(2).Text(item.Product?.Name ?? "Unknown Product");
-                                row.RelativeColumn(1).AlignRight().Text(item.Quantity.ToString());
-                                row.RelativeColumn(2).AlignRight().Text($"₱{item.UnitPrice:F2}");
-                                row.RelativeColumn(2).AlignRight().Text($"₱{item.Subtotal:F2}");
+                                row.RelativeItem(2).Text(item.Product?.Name ?? "Unknown Product");
+                                row.RelativeItem(1).AlignRight().Text(item.Quantity.ToString());
+                                row.RelativeItem(2).AlignRight().Text($"₱{item.UnitPrice:F2}");
+                                row.RelativeItem(2).AlignRight().Text($"₱{item.Subtotal:F2}");
                             });
                         }
 
@@ -152,23 +149,23 @@ public class PDFService
                         // Totals
                         column.Item().AlignRight().Row(row =>
                         {
-                            row.RelativeColumn(3).Text("Subtotal:").Bold();
-                            row.RelativeColumn(1).AlignRight().Text($"₱{order.TotalAmount:F2}").Bold();
+                            row.RelativeItem(3).Text("Subtotal:").Bold();
+                            row.RelativeItem(1).AlignRight().Text($"₱{order.TotalAmount:F2}").Bold();
                         });
 
                         if (order.Discount > 0)
                         {
                             column.Item().AlignRight().Row(row =>
                             {
-                                row.RelativeColumn(3).Text("Discount:").Bold();
-                                row.RelativeColumn(1).AlignRight().Text($"₱{order.Discount:F2}").Bold();
+                                row.RelativeItem(3).Text("Discount:").Bold();
+                                row.RelativeItem(1).AlignRight().Text($"₱{order.Discount:F2}").Bold();
                             });
                         }
 
                         column.Item().AlignRight().Row(row =>
                         {
-                            row.RelativeColumn(3).Text("Total Amount:").Bold().FontSize(12);
-                            row.RelativeColumn(1).AlignRight().Text($"₱{order.FinalAmount:F2}").Bold().FontSize(12)
+                            row.RelativeItem(3).Text("Total Amount:").Bold().FontSize(12);
+                            row.RelativeItem(1).AlignRight().Text($"₱{order.FinalAmount:F2}").Bold().FontSize(12)
                                 .FontColor("#EF4444");
                         });
 
