@@ -27,10 +27,10 @@
                 </StackPanel>
 
                 <!-- Right: User Info and Logout -->
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0" Spacing="8">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
                     <TextBlock Text="{Binding CurrentUserName}" Style="{StaticResource UserNameText}"/>
-                    <TextBlock Text="|" Foreground="{StaticResource TextMutedBrush}"/>
-                    <TextBlock Text="{Binding CurrentUserRole}" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Text="|" Foreground="{StaticResource TextMutedBrush}" Margin="8,0"/>
+                    <TextBlock Text="{Binding CurrentUserRole}" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <Button Content="Logout" Style="{StaticResource LogoutButton}" Command="{Binding LogoutCommand}"/>
                 </StackPanel>
 

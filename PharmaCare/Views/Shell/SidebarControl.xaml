@@ -10,12 +10,12 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Orientation="Vertical" Margin="0,16,0,0">
 
-            <!-- Dashboard -->
+            <!-- Dashboard (Admin & Manager) -->
             <Button Content="🏠  Dashboard"
                     Style="{StaticResource SidebarItem}"
                     Command="{Binding NavigateCommand}"
                     CommandParameter="Dashboard"
-                    Visibility="{Binding IsAdminOrCashierVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    Visibility="{Binding IsAdminOrManagerVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
             <!-- Products (All Roles) -->
             <Button Content="💊  Products"
@@ -23,26 +23,33 @@
                     Command="{Binding NavigateCommand}"
                     CommandParameter="Products"/>
 
-            <!-- Orders (Cashier & Admin) -->
+            <!-- Orders (Cashier & Manager & Admin) -->
             <Button Content="🛒  Orders"
                     Style="{StaticResource SidebarItem}"
                     Command="{Binding NavigateCommand}"
                     CommandParameter="Orders"
-                    Visibility="{Binding IsAdminOrCashierVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    Visibility="{Binding CanViewOrdersVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
-            <!-- CSV Import (Admin only) -->
+            <!-- Inventory Management (Manager & Admin) -->
+            <Button Content="📦  Inventory"
+                    Style="{StaticResource SidebarItem}"
+                    Command="{Binding NavigateCommand}"
+                    CommandParameter="Inventory"
+                    Visibility="{Binding IsAdminOrManagerVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+            <!-- CSV Bulk Import (Admin only) -->
             <Button Content="📥  Bulk Import"
                     Style="{StaticResource SidebarItem}"
                     Command="{Binding NavigateCommand}"
                     CommandParameter="CsvImport"
                     Visibility="{Binding IsAdminVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
-            <!-- Reports (Admin only) -->
+            <!-- Reports (Admin & Manager) -->
             <Button Content="📊  Reports"
                     Style="{StaticResource SidebarItem}"
                     Command="{Binding NavigateCommand}"
                     CommandParameter="Reports"
-                    Visibility="{Binding IsAdminVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    Visibility="{Binding IsAdminOrManagerVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
             <!-- User Management (Admin only) -->
             <Button Content="👥  Users"

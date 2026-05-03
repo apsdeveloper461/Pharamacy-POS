@@ -1,3 +1,5 @@
+using System.Windows;
+
 namespace PharmaCare.Views.Shell;
 
 /// <summary>
