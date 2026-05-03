@@ -15,6 +15,7 @@ public partial class POSViewModel : BaseViewModel
 {
     private readonly ProductService _productService;
     private readonly OrderService _orderService;
+    private readonly PDFService _pdfService;
 
     [ObservableProperty]
     private ObservableCollection<Product> availableProducts = new();
@@ -68,6 +69,7 @@ public partial class POSViewModel : BaseViewModel
     {
         _productService = new ProductService();
         _orderService = new OrderService();
+        _pdfService = new PDFService();
         _ = LoadProductsAsync();
     }
 
@@ -271,6 +273,7 @@ public partial class POSViewModel : BaseViewModel
             {
                 // Update order status to Completed
                 await _orderService.UpdateOrderStatusAsync(order.Id, "Completed");
+                await _pdfService.GenerateReceiptAsync(order.Id);
 
                 Change = AmountReceived - FinalAmount;
                 LastOrder = order;
