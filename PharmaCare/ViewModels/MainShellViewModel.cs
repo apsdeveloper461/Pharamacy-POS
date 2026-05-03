@@ -1,6 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PharmaCare.Helpers;
+using PharmaCare.Views.Cashier;
+using PharmaCare.Views.Manager;
+using PharmaCare.Views.Products;
+using PharmaCare.Views.Admin;
 using System.Windows;
 
 namespace PharmaCare.ViewModels;
@@ -16,6 +20,7 @@ public partial class MainShellViewModel : BaseViewModel
     public MainShellViewModel()
     {
         LoadRoleVisibility();
+        InitializeDefaultView();
     }
 
     /// <summary>
@@ -76,6 +81,32 @@ public partial class MainShellViewModel : BaseViewModel
         CurrentUserRole = SessionManager.CurrentRole;
     }
 
+    private void InitializeDefaultView()
+    {
+        if (SessionManager.IsAdmin)
+        {
+            CurrentView = new DashboardView();
+            PageTitle = "Dashboard";
+            return;
+        }
+
+        if (SessionManager.IsManager)
+        {
+            CurrentView = new ManagerDashboardView();
+            PageTitle = "Dashboard";
+            return;
+        }
+
+        if (SessionManager.IsCashier)
+        {
+            CurrentView = new POSView();
+            PageTitle = "Orders";
+            return;
+        }
+
+        CurrentView = null;
+    }
+
     /// <summary>
     /// Navigates to a page based on role and page name.
     /// </summary>
@@ -98,9 +129,17 @@ public partial class MainShellViewModel : BaseViewModel
             _ => "PharmaCare"
         };
 
-        // TODO: In Phase 3+, load actual ViewModels here
-        // For now, this is a placeholder for navigation logic
-        System.Diagnostics.Debug.WriteLine($"Navigating to: {page}");
+        CurrentView = page switch
+        {
+            "Dashboard" => SessionManager.IsAdmin ? new DashboardView() : new ManagerDashboardView(),
+            "Products" => new ProductManagementView(),
+            "Orders" => new POSView(),
+            "Inventory" => new ManagerInventoryView(),
+            "CsvImport" => new CSVImportView(),
+            "Users" => new DashboardView(),
+            "Settings" => new DashboardView(),
+            _ => CurrentView
+        };
     }
 
     /// <summary>

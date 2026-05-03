@@ -1,0 +1,169 @@
+<UserControl x:Class="PharmaCare.Views.Manager.ManagerDashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="1100">
+    <Grid Background="{StaticResource BackgroundBrush}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20">
+                <TextBlock Text="Manager Dashboard" Style="{StaticResource PageHeading}"/>
+                <TextBlock Text="Sales summary, inventory alerts, and product expiry overview"
+                           Foreground="{StaticResource TextMutedBrush}"
+                           Margin="0,4,0,20"
+                           FontSize="14"/>
+
+                <Grid Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource StatCard}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Revenue" Style="{StaticResource StatLabel}"/>
+                            <TextBlock Text="{Binding TotalRevenue, StringFormat=₱{0:N2}}" Style="{StaticResource StatValue}"/>
+                            <TextBlock Text="All completed orders" Style="{StaticResource StatTrend}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource StatCard}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Orders" Style="{StaticResource StatLabel}"/>
+                            <TextBlock Text="{Binding TotalOrders}" Style="{StaticResource StatValue}"/>
+                            <TextBlock Text="Completed sales" Style="{StaticResource StatTrend}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Style="{StaticResource StatCard}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Low Stock" Style="{StaticResource StatLabel}"/>
+                            <TextBlock Text="{Binding LowStockCount}" Style="{StaticResource StatValue}" Foreground="{StaticResource WarningBrush}"/>
+                            <TextBlock Text="Needs restock" Style="{StaticResource StatTrend}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="3" Style="{StaticResource StatCard}">
+                        <StackPanel>
+                            <TextBlock Text="Expiring" Style="{StaticResource StatLabel}"/>
+                            <TextBlock Text="{Binding ExpiringCount}" Style="{StaticResource StatValue}" Foreground="{StaticResource DangerBrush}"/>
+                            <TextBlock Text="Within 30 days" Style="{StaticResource StatTrend}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,20">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="No low stock products found." Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding LowStockCount}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="No expiring products in the next 30 days." Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ExpiringCount}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Low Stock Products" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                            <DataGrid ItemsSource="{Binding LowStockProducts}"
+                                      AutoGenerateColumns="False"
+                                      CanUserAddRows="False"
+                                      IsReadOnly="True"
+                                      Style="{StaticResource ModernDataGrid}"
+                                      Height="260">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="120"/>
+                                    <DataGridTextColumn Header="Stock" Binding="{Binding Stock}" Width="80"/>
+                                    <DataGridTextColumn Header="Price" Binding="{Binding Price, StringFormat=C}" Width="100"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Expiring Soon" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                            <ItemsControl ItemsSource="{Binding ExpiringProducts}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#FEF3C7" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding ExpiryDate, StringFormat=Expires: {0:dd-MMM-yyyy}}" Foreground="{StaticResource TextMutedBrush}" FontSize="12"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Last Updated" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="{Binding LastUpdated}" Foreground="{StaticResource TextMutedBrush}" Margin="0,6,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Content="Refresh"
+                                Command="{Binding LoadDashboardCommand}"
+                                Style="{StaticResource PrimaryButton}"
+                                Padding="18,10"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Panel.ZIndex="10" Background="#80FFFFFF"
+              Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisConverter}}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ProgressBar IsIndeterminate="True" Width="220" Height="6" Margin="0,0,0,12"/>
+                <TextBlock Text="Loading dashboard..." HorizontalAlignment="Center" FontWeight="SemiBold"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>
