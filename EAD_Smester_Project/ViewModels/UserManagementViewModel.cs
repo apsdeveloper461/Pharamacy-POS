@@ -17,6 +17,7 @@ public sealed class UserManagementViewModel : ObservableObject
     private int _selectedRoleId;
     private bool _isActive = true;
     private string _statusMessage = string.Empty;
+    private bool _isStatusError = false;
 
     public UserManagementViewModel(IUserService userService, Action backAction)
     {
@@ -87,6 +88,12 @@ public sealed class UserManagementViewModel : ObservableObject
         private set => SetProperty(ref _statusMessage, value);
     }
 
+    public bool IsStatusError
+    {
+        get => _isStatusError;
+        private set => SetProperty(ref _isStatusError, value);
+    }
+
     public ICommand BackCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand DeleteCommand { get; }
@@ -132,30 +139,43 @@ public sealed class UserManagementViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(Username))
         {
             StatusMessage = "Username is required.";
+            IsStatusError = true;
             return false;
         }
 
         if (Username.Trim().Length < 3)
         {
             StatusMessage = "Username must be at least 3 characters long.";
+            IsStatusError = true;
             return false;
         }
 
         if (Roles.All(role => role.Id != SelectedRoleId))
         {
             StatusMessage = "Please select a valid role.";
+            IsStatusError = true;
             return false;
         }
 
         if (SelectedUser is null && string.IsNullOrWhiteSpace(Password))
         {
             StatusMessage = "Password is required for new users.";
+            IsStatusError = true;
             return false;
         }
 
         if (!string.IsNullOrWhiteSpace(Password) && Password.Trim().Length < 6)
         {
             StatusMessage = "Password must be at least 6 characters long.";
+            IsStatusError = true;
+            return false;
+        }
+
+        // Check for duplicate username
+        if (_userService.UsernameExists(Username.Trim(), SelectedUser?.Id))
+        {
+            StatusMessage = "Username already exists. Please choose a different username.";
+            IsStatusError = true;
             return false;
         }
 
@@ -163,31 +183,31 @@ public sealed class UserManagementViewModel : ObservableObject
         {
             if (SelectedUser is null)
             {
-                var newUser = _userService.AddUser(Username, Password, SelectedRoleId);
-                Users.Add(newUser);
-                SelectedUser = newUser;
-                Password = string.Empty;
+                // New user
+                _userService.AddUser(Username, Password, SelectedRoleId);
+                // Reload users from database
+                LoadData();
                 StatusMessage = "User created successfully.";
+                IsStatusError = false;
+                ClearForm();
                 return true;
             }
-
-            var updated = _userService.UpdateUser(SelectedUser.Id, Username, SelectedRoleId, IsActive, string.IsNullOrWhiteSpace(Password) ? null : Password);
-            SelectedUser.Username = updated.Username;
-            SelectedUser.RoleId = updated.RoleId;
-            SelectedUser.IsActive = updated.IsActive;
-            if (updated.Role is not null)
+            else
             {
-                SelectedUser.Role = updated.Role;
+                // Update existing user
+                _userService.UpdateUser(SelectedUser.Id, Username, SelectedRoleId, IsActive, string.IsNullOrWhiteSpace(Password) ? null : Password);
+                // Reload users from database to refresh the grid
+                LoadData();
+                StatusMessage = "User updated successfully.";
+                IsStatusError = false;
+                ClearForm();
+                return true;
             }
-
-            OnPropertyChanged(nameof(Users));
-            Password = string.Empty;
-            StatusMessage = "User updated successfully.";
-            return true;
         }
         catch (Exception ex)
         {
             StatusMessage = ex.Message;
+            IsStatusError = true;
             return false;
         }
     }
@@ -205,10 +225,12 @@ public sealed class UserManagementViewModel : ObservableObject
             Users.Remove(SelectedUser);
             ClearForm();
             StatusMessage = "User deleted successfully.";
+            IsStatusError = false;
         }
         catch (Exception ex)
         {
             StatusMessage = ex.Message;
+            IsStatusError = true;
         }
     }
 
@@ -219,6 +241,7 @@ public sealed class UserManagementViewModel : ObservableObject
         Password = string.Empty;
         IsActive = true;
         StatusMessage = string.Empty;
+        IsStatusError = false;
 
         if (Roles.Count > 0)
         {

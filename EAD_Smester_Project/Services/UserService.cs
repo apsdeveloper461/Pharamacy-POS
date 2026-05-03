@@ -78,6 +78,14 @@ public sealed class UserService(AppDbContextFactory dbContextFactory) : IUserSer
         return dbContext.Roles.OrderBy(r => r.Name).ToList();
     }
 
+    public bool UsernameExists(string username, int? excludeUserId = null)
+    {
+        using var dbContext = dbContextFactory.CreateDbContext();
+
+        var normalizedUsername = username.Trim();
+        return dbContext.Users.Any(u => u.Username == normalizedUsername && u.Id != excludeUserId);
+    }
+
     private static (string Username, string Password, int RoleId) ValidateUser(AppDbContext dbContext, string username, string password, int roleId, int? userId, bool isNewUser)
     {
         var normalizedUsername = username.Trim();

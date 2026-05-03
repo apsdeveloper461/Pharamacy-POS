@@ -9,4 +9,5 @@ public interface IUserService
     User UpdateUser(int userId, string username, int roleId, bool isActive, string? password = null);
     void DeleteUser(int userId);
     IReadOnlyList<Role> GetAllRoles();
+    bool UsernameExists(string username, int? excludeUserId = null);
 }

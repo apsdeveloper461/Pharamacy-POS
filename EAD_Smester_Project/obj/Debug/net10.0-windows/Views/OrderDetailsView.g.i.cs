@@ -52,7 +52,7 @@ namespace EAD_Smester_Project.Views {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/EAD_Smester_Project;V1.0.0.0;component/views/orderdetailsview.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/EAD_Smester_Project;component/views/orderdetailsview.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\Views\OrderDetailsView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);
